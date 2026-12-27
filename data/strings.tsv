@@ -417,7 +417,7 @@ Debug Tiles	调试地块
 Your game has been saved!	游戏已保存！
 Can't save now!	现在不能保存！
 Quick save does not exist!	没有快速存档！
-Quick save activated!	已启用快速存档！
+Quick save activated!	已快速存档！
 Invalid aspect ratio. Defaulting to 4:3	宽高比无效，已改用 4:3。
 Plugin error	插件错误
 # resource=Assets/GAME/MODULES/game_custom_dlg context=自制关卡窗口 role=other
@@ -451,14 +451,14 @@ September %i, %i	%2 年 9 月 %1 日
 October %i, %i	%2 年 10 月 %1 日
 November %i, %i	%2 年 11 月 %1 日
 December %i, %i	%2 年 12 月 %1 日
-# resource=CAFTA_Modules context=CAFTA 设置菜单 role=other
+# resource=Plugins/CAFTA_Modules context=CAFTA 设置菜单 role=other
 Graphics	画面
 Camera	镜头
 Difficulty	难度
 Keybinds	按键
 Patches	补丁
 Restore Defaults	恢复默认
-Confirm	确认
+Confirm	 确认
 Dismiss	忽略
 Open GitHub	打开 GitHub
 [X] %s	[X] %s
@@ -555,6 +555,9 @@ Restore Keybind Defaults	恢复按键默认设置
 Restore all graphics settings to their defaults?	要将所有画面设置恢复为默认值吗？
 This will overwrite your current graphics settings.	当前的画面设置将被覆盖
 The resolution changes immediately.	分辨率会立即改变
+Restore all patch settings to their defaults?	要将所有补丁设置恢复为默认值吗？
+The Necklace patch requires a full game restart.	项链补丁需要退出并重新启动游戏才会生效
+The lift patch and console apply immediately.	举起补丁和控制台会立即生效
 Restore all camera settings to their defaults?	要将所有镜头设置恢复为默认值吗？
 This will overwrite your current camera settings.	当前的镜头设置将被覆盖
 The camera mode changes immediately.	镜头模式会立即改变
@@ -570,7 +573,7 @@ Will retry when the next level starts.	下一关开始时会重试
 Version %s is available.	新版本 %s 已发布
 GitHub could not be opened. Please retry.	无法打开 GitHub，请重试。
 Installed version: %s	当前版本：%s
-# resource=CAFTA_Modules/CAFullMap.lua context=CAFTA 全屏地图 role=other
+# resource=Plugins/CAFTA_Modules/CAFullMap.lua context=CAFTA 全屏地图 role=other
 MAP LEGEND  [+]	图例  [+]
 [click to hide]	[点击隐藏]
 MAP CONTROLS	地图操作
@@ -592,8 +595,9 @@ Super Checkpoint	超级检查点
 Special Powerup	特殊强化道具
 Destination (X)	目的地（X）
 %i meters	%i 米
-# resource=CAFTA_Modules/PROCESS/CAProcess_Boss.lua context=首领血条名字 role=other
+# resource=Plugins/CAFTA_Modules/PROCESS/CAProcess_Boss.lua context=首领血条名字 role=other
 BOSS	首领
+RAUX	勒劳克斯
 LE RAUXE	勒劳克斯
 KATHERINE	凯瑟琳
 WOLVINGTON	沃尔文顿
@@ -602,6 +606,75 @@ MARROW	马罗
 AQUATIS	阿奎提斯
 RED TAIL	红尾
 OMAR	奥马尔
+# resource=CrazyHookConsts.lua context=CAFTA 菜单里的按键名 role=other
+LEFT_MOUSE	鼠标左键
+RIGHT_MOUSE	鼠标右键
+MIDDLE_MOUSE	鼠标中键
+MOUSE4	鼠标 4 键
+MOUSE5	鼠标 5 键
+SPACE	空格键
+LEFT_ARROW	左方向键
+RIGHT_ARROW	右方向键
+UP_ARROW	上方向键
+DOWN_ARROW	下方向键
+PAGE_UP	Page Up
+PAGE_DOWN	Page Down
+CAPS_LOCK	Caps Lock
+PRINT_SCREEN	Print Screen
+CTRL + %s	CTRL + %s
+ALT + %s	ALT + %s
+SHIFT + %s	SHIFT + %s
+# resource=Plugins/CAFTA_Modules context=CAFTA 报错窗口 role=other
+CAFTA MENU	CAFTA 菜单
+CAFTA GETTERS	CAFTA 设置读取
+CAFTA OPERATIONS	CAFTA 绘图
+CAFTA GRAPHICS	CAFTA 画面
+CAFTA CAMERA	CAFTA 镜头
+CAFTA DIFFICULTY	CAFTA 难度
+CAFTA KEYBINDS	CAFTA 按键
+CAFTA PATCHES	CAFTA 补丁
+CAFTA IDLE	CAFTA 待机语音
+CAFTA IDLE PATCH	CAFTA 待机语音补丁
+CAFTA INFINITE LIVES	CAFTA 生命数
+CAFTA INFINITE LIVES PATCH	CAFTA 生命数补丁
+CAFTA LIFT PATCH	CAFTA 举起补丁
+[CAFTA] Confirmation callback failed: %s	[CAFTA] 执行确认的操作时出错：%s
+[CAFTA] Map lock callback failed: %s	[CAFTA] 切换地图锁定时出错：%s
+[CAFTA] Missing defaults or settings table: %s	[CAFTA] 缺少默认值或设置表：%s
+[CAFTA] Could not read original engine keybindings.	[CAFTA] 无法读取原版按键设置
+[CAFTA] Failed to save original keybindings.	[CAFTA] 无法保存原版按键设置
+[CAFTA] Failed to delete GDI tool %s	[CAFTA] 无法删除 GDI 绘图对象 %s
+[CAFTA] Failed to load %s: %s	[CAFTA] 无法加载 %s：%s
+[CAFTA] Failed to unload %s: %s	[CAFTA] 无法卸载 %s：%s
+[CAFTA] Unable to restore graphics defaults: defaults unavailable.	[CAFTA] 无法恢复画面默认设置：找不到默认值
+[CAFTA] Missing graphics default: %s	[CAFTA] 缺少画面默认值：%s
+[CAFTA] Invalid default health bar color.	[CAFTA] 血条的默认颜色无效
+[CAFTA] Unable to restore camera defaults: settings unavailable.	[CAFTA] 无法恢复镜头默认设置：找不到设置
+[CAFTA] Missing camera default: %s	[CAFTA] 缺少镜头默认值：%s
+cacamera: original bytes unknown, cannot remove the camera hook	镜头模块：不知道原始字节，无法移除镜头挂钩
+[CAFTA] Invalid default difficulty: %s	[CAFTA] 默认难度无效：%s
+[CAFTA] Missing original engine default: %s	[CAFTA] 缺少原版按键默认值：%s
+[CAFTA] Invalid default keybind: %s	[CAFTA] 默认按键无效：%s
+[CAFTA] Idle voice patch: unexpected original instructions.	[CAFTA] 待机语音补丁：原始指令与预期不符
+[CAFTA] Idle voice patch: unexpected instructions.	[CAFTA] 待机语音补丁：指令与预期不符
+[CAFTA] Idle voice patch: unexpected instructions; refusing restoration.	[CAFTA] 待机语音补丁：指令与预期不符，未还原。
+[CAFTA] Idle voice patch: installed hook was modified.	[CAFTA] 待机语音补丁：已安装的挂钩被改动过
+[CAFTA] Idle voice patch: installed hook was modified; refusing restoration.	[CAFTA] 待机语音补丁：已安装的挂钩被改动过，未还原。
+[CAFTA] Idle voice patch: relative jump out of range.	[CAFTA] 待机语音补丁：相对跳转超出范围
+[CAFTA] Idle voice patch: hook jump out of range.	[CAFTA] 待机语音补丁：挂钩跳转超出范围
+[CAFTA] Idle voice patch: VirtualAlloc failed.	[CAFTA] 待机语音补丁：VirtualAlloc 失败
+[CAFTA] Idle voice patch: VirtualFree failed.	[CAFTA] 待机语音补丁：VirtualFree 失败
+[CAFTA] Life patch: %s is already patched; original bytes unavailable.	[CAFTA] 生命数补丁：%s 已被修改过，找不到原始字节。
+[CAFTA] Life patch: unexpected instructions at %s	[CAFTA] 生命数补丁：%s 处的指令与预期不符
+[CAFTA] Lift patch: unexpected instructions.	[CAFTA] 举起补丁：指令与预期不符
+[CAFTA] Lift patch: unexpected instructions; refusing restoration.	[CAFTA] 举起补丁：指令与预期不符，未还原。
+# resource=Plugins/CAFTA_Modules context=CAFTA 画面上方的出错提示 role=other
+[CAProcess] Darkness region is EMPTY - light regions cover the entire buffer!	[CAProcess] 没有可变暗的区域：光照已覆盖整个画面！
+[CAProcess] CombineRgn FAILED!	[CAProcess] CombineRgn 失败！
+[CAProcess] FillRgn FAILED!	[CAProcess] FillRgn 失败！
+[CAProcess] Darkness brush missing!	[CAProcess] 缺少黑暗效果画刷！
+[CAProcess] AlphaBlend failed! Error code: %s	[CAProcess] AlphaBlend 失败！错误代码：%s
+CreateDIBSection failed	CreateDIBSection 失败
 # resource=Custom context=自制关卡包里的提示 role=other
 The other players have been teleported back!	其他玩家被传送回去了！
 The other players lost all their dynamite!	其他玩家失去了全部炸药！

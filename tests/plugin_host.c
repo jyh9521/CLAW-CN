@@ -1,5 +1,6 @@
 #define _CRT_SECURE_NO_WARNINGS
-/* 用游戏自带的 LuaJIT 加载 ClawCN.lua：plugin_host.exe <LUA51.DLL>，当前目录为装好插件的目录 */
+/* 用游戏自带的 LuaJIT 加载 ClawCN.lua：plugin_host.exe <LUA51.DLL>，当前目录为装好插件的目录。
+   再给一个脚本路径时改为运行该脚本，供 tests/cafta_layout.py 使用 */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -18,6 +19,15 @@ int main(int argc, char **argv)
     sprintf(code, "ffi=require'ffi' ffi.cdef[[int MessageBoxA(void*,const char*,const char*,int);]] local w=0 "
         "function nRes(a,b) return b and w or 1 end package.path='.\\\\?.lua' local p=require('Plugins.ClawCN') "
         "p.menu() w=%d p.menu() p.map(nil) p.map(nil) return p.map~=nil", (int)w);
+    if (argc > 2) {
+        FILE *f = fopen(argv[2], "rb"); static char src[60000]; size_t n = f ? fread(src, 1, sizeof src - 1, f) : 0;
+        if (!n) { printf("no script\n"); return 1; }
+        fclose(f);
+        r = luaL_loadstring(s, src); if (!r) r = lua_pcall(s, 0, 0, 0);
+        if (r) printf("lua error: %s\n", lua_tolstring(s, -1, 0));
+        fflush(stdout);
+        return r != 0;
+    }
     r = luaL_loadstring(s, code); if (!r) r = lua_pcall(s, 0, 1, 0);
     if (r) { printf("lua error: %s\n", lua_tolstring(s, -1, 0)); return 1; }
     InternalGetWindowText(w, t, 100);

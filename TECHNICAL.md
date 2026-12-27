@@ -13,7 +13,11 @@
 
 最后两处先核对程序代码，不符就不接管，只是没有关卡内语音字幕。
 
-`clawcn.txt` 由 `tools/build_table.py` 从 `data` 生成。各行的开头表示类型：`E` 整句，`P` 带 `%s`、`%i` 等占位符的句子，`C` 过场字幕，`V` 语音字幕。没有收录的文字按原样显示。
+`clawcn.txt` 由 `tools/build_table.py` 从 `data` 生成。各行的开头表示类型：`E` 整句，`P` 带 `%s`、`%i` 等占位符的句子，`C` 过场字幕，`V` 语音字幕。没有收录的文字按原样显示。占位符里的文字会继续查表，所以 `[X] %s` 这类译文与原文相同的模板也要写进表里。
+
+中文字体的上沿比原字体高，`TextOutA` 画译文时按原字体的基线对齐，行高也按原字体返回，插件自己算的行距和按钮居中不受影响。
+
+CAFTA Addon 的界面用 `python tests/cafta_layout.py` 离线检查。它用游戏自带的 LuaJIT 运行插件的绘图代码，把菜单各页、确认框、大地图和首领血条画成图片，放在 `build/cafta/out`，并报告漏译和超出边框的文字。
 
 字幕画在游戏窗口上方的独立窗口里。整合版默认的无边框全屏可以显示，独占全屏下可能看不到。
 
@@ -50,8 +54,8 @@ python tools/draw_map.py
 python tools/draw_title.py
 python tools/draw_sign.py
 python tools/check_images.py
-python tools/draw_installer.py 0.9.2 build/installer
-python tools/build_installer.py 0.9.2
+python tools/draw_installer.py 0.9.3 build/installer
+python tools/build_installer.py 0.9.3
 ```
 
 标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。

@@ -100,7 +100,7 @@ def main():
             if not in_game(src, raws):
                 missing.append(f'{cid}: {s}')
             add(cid, h.get('resource', name), h.get('context', ''), h.get('role', 'other'), src, dst)
-            if src == dst:
+            if src == dst and not ns:   # 模板即使不变，占位里的文字仍要继续查表
                 continue
             if ns:
                 q = SPEC.sub(lambda m: '%s' if m[0][-1] in 'sc' else '%i', src)

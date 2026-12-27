@@ -409,7 +409,10 @@ static BOOL WINAPI h_TextOutA(HDC dc, int x, int y, LPCSTR s, int n)
     ENTER;
     t = tr(s, n);
     if (t) {
-        HFONT f = cn_font(dc); HGDIOBJ o = f ? SelectObject(dc, f) : 0;
+        TEXTMETRICW a, b; HFONT f; HGDIOBJ o; int ok = GetTextMetricsW(dc, &a);
+        f = cn_font(dc); o = f ? SelectObject(dc, f) : 0;
+        /* 中文字体的上沿比原字体高，按基线对齐，否则文字会偏低 */
+        if (ok && !(GetTextAlign(dc) & (TA_BASELINE | TA_UPDATECP)) && GetTextMetricsW(dc, &b)) y += a.tmAscent - b.tmAscent;
         r = TextOutW(dc, x, y, t, (int)wcslen(t));
         if (o) SelectObject(dc, o);
         LEAVE;
@@ -459,9 +462,11 @@ static BOOL WINAPI h_GetTextExtentPoint32A(HDC dc, LPCSTR s, int n, LPSIZE sz)
     ENTER;
     t = tr(s, n);
     if (t) {
+        TEXTMETRICW a; int ok = GetTextMetricsW(dc, &a);
         HFONT f = cn_font(dc); HGDIOBJ o = f ? SelectObject(dc, f) : 0;
         r = GetTextExtentPoint32W(dc, t, (int)wcslen(t), sz);
         if (o) SelectObject(dc, o);
+        if (r && ok) sz->cy = a.tmHeight; /* 行高仍按原字体算，与 TextOutA 的基线对齐一致 */
         LEAVE;
         return r;
     }
