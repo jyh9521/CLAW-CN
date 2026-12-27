@@ -3,8 +3,8 @@
  *
  * 游戏本体和 CrazyHook 插件都用 ANSI 版 GDI/USER32 函数输出英文。这里在这些函数入口处
  * 查表，命中译文时改走 Unicode 版函数，因此显示结果与系统代码页无关；没有命中的文字
- * 原样交回系统。字幕画在一个跟随游戏窗口的透明窗口里：过场动画的时间取自 MCI 播放位置，
- * 关卡内语音在引擎播放对应音效时显示。
+ * 原样交回系统。字幕画在跟随游戏窗口的透明窗口里：过场动画的时间取自 MCI 播放位置，
+ * 关卡内语音在引擎播放对应音效时显示，并跟着说话的角色移动。
  */
 #define WIN32_LEAN_AND_MEAN
 #define _CRT_SECURE_NO_WARNINGS
@@ -12,6 +12,7 @@
 #include <intrin.h>
 #include <mmsystem.h>
 #include <digitalv.h>
+#include <commctrl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -293,6 +294,23 @@ typedef struct { LOGFONTW lf; HFONT f; } FontMemo;
 static FontMemo g_font[64]; static int g_nfont;
 static HFONT (WINAPI *p_CreateFontIndirectW)(const LOGFONTW *) = CreateFontIndirectW;
 
+/* 游戏不选字体时用的是系统默认字体，按 16 像素高排版。屏幕缩放比例大于 100% 时系统会把它放大，
+   文字超出游戏预留的框而被截断，所以遇到它时一律按原来的 16 像素高处理 */
+static int system_font(HDC dc)
+{
+    LOGFONTW lf; HGDIOBJ cur = GetCurrentObject(dc, OBJ_FONT);
+    return cur && GetObjectW(cur, sizeof lf, &lf) && (!wcscmp(lf.lfFaceName, L"System") || !wcscmp(lf.lfFaceName, L"Fixedsys"));
+}
+/* 原字体的行高和基线 */
+static int base_metrics(HDC dc, int *asc, int *height)
+{
+    TEXTMETRICW tm;
+    if (system_font(dc)) { *asc = 13; *height = 16; return 1; }
+    if (!GetTextMetricsW(dc, &tm)) return 0;
+    *asc = tm.tmAscent; *height = tm.tmHeight;
+    return 1;
+}
+
 static HFONT cn_font(HDC dc)
 {
     LOGFONTW lf; TEXTMETRICW tm; int px, i;
@@ -301,6 +319,7 @@ static HFONT cn_font(HDC dc)
     if (!GetTextMetricsW(dc, &tm)) return 0;
     px = tm.tmHeight - tm.tmInternalLeading;
     if (lf.lfHeight < 0) px = -lf.lfHeight;
+    if (system_font(dc)) px = 15;
     if (px <= 13) {
         /* 小字用 12 像素点阵体，640x480 画面上笔画才分得清 */
         lf.lfHeight = -12; lf.lfWeight = FW_NORMAL;
@@ -403,16 +422,27 @@ static MCIERROR (WINAPI *o_mciSendCommandA)(MCIDEVICEID, UINT, DWORD_PTR, DWORD_
 #define ENTER EnterCriticalSection(&g_cs)
 #define LEAVE LeaveCriticalSection(&g_cs)
 
+/* 译文；没有译文、但系统默认字体被放大时返回原文，好用合适大小的字体来画。在 g_cs 内使用 */
+static const wchar_t *shown(HDC dc, const char *s, int n)
+{
+    static wchar_t *last; TEXTMETRICW tm; const wchar_t *t = tr(s, n);
+    if (t || !s || IsBadReadPtr(s, 1) || !system_font(dc) || !GetTextMetricsW(dc, &tm) || tm.tmHeight <= 18) return t;
+    if (n < 0) n = (int)strlen(s);
+    if (n <= 0 || n > 65535) return 0;
+    free(last);
+    return last = widen(s, n);
+}
+
 static BOOL WINAPI h_TextOutA(HDC dc, int x, int y, LPCSTR s, int n)
 {
     const wchar_t *t; BOOL r;
     ENTER;
-    t = tr(s, n);
+    t = shown(dc, s, n);
     if (t) {
-        TEXTMETRICW a, b; HFONT f; HGDIOBJ o; int ok = GetTextMetricsW(dc, &a);
+        TEXTMETRICW b; HFONT f; HGDIOBJ o; int asc, hh, ok = base_metrics(dc, &asc, &hh);
         f = cn_font(dc); o = f ? SelectObject(dc, f) : 0;
         /* 中文字体的上沿比原字体高，按基线对齐，否则文字会偏低 */
-        if (ok && !(GetTextAlign(dc) & (TA_BASELINE | TA_UPDATECP)) && GetTextMetricsW(dc, &b)) y += a.tmAscent - b.tmAscent;
+        if (ok && !(GetTextAlign(dc) & (TA_BASELINE | TA_UPDATECP)) && GetTextMetricsW(dc, &b)) y += asc - b.tmAscent;
         r = TextOutW(dc, x, y, t, (int)wcslen(t));
         if (o) SelectObject(dc, o);
         LEAVE;
@@ -444,10 +474,15 @@ static int WINAPI h_DrawTextA(HDC dc, LPCSTR s, int n, LPRECT rc, UINT fl)
 {
     const wchar_t *t; int r;
     ENTER;
-    t = tr(s, n);
+    t = shown(dc, s, n);
     if (t) {
+        TEXTMETRICW b; RECT q; int asc, hh, ok = base_metrics(dc, &asc, &hh);
         HFONT f = cn_font(dc); HGDIOBJ o = f ? SelectObject(dc, f) : 0;
-        r = DrawTextW(dc, t, -1, rc, fl & ~DT_MODIFYSTRING);
+        if (rc && ok && (fl & DT_SINGLELINE) && !(fl & (DT_CALCRECT | DT_VCENTER | DT_BOTTOM)) && GetTextMetricsW(dc, &b)) {
+            /* 单行文字按基线对齐；中文字体的行高含较多空白，超出框的只是空白，不裁剪 */
+            q = *rc; OffsetRect(&q, 0, asc - b.tmAscent);
+            r = DrawTextW(dc, t, -1, &q, (fl & ~DT_MODIFYSTRING) | (b.tmHeight > rc->bottom - rc->top ? DT_NOCLIP : 0));
+        } else r = DrawTextW(dc, t, -1, rc, fl & ~DT_MODIFYSTRING);
         if (o) SelectObject(dc, o);
         LEAVE;
         return r;
@@ -460,13 +495,13 @@ static BOOL WINAPI h_GetTextExtentPoint32A(HDC dc, LPCSTR s, int n, LPSIZE sz)
 {
     const wchar_t *t; BOOL r;
     ENTER;
-    t = tr(s, n);
+    t = shown(dc, s, n);
     if (t) {
-        TEXTMETRICW a; int ok = GetTextMetricsW(dc, &a);
+        int asc, hh, ok = base_metrics(dc, &asc, &hh);
         HFONT f = cn_font(dc); HGDIOBJ o = f ? SelectObject(dc, f) : 0;
         r = GetTextExtentPoint32W(dc, t, (int)wcslen(t), sz);
         if (o) SelectObject(dc, o);
-        if (r && ok) sz->cy = a.tmHeight; /* 行高仍按原字体算，与 TextOutA 的基线对齐一致 */
+        if (r && ok) sz->cy = hh; /* 行高仍按原字体算，与 TextOutA 的基线对齐一致 */
         LEAVE;
         return r;
     }
@@ -558,12 +593,17 @@ static const WORD *copy_sz(Buf *b, const WORD *s, int translate)
     { size_t n = wcslen((LPCWCH)s) + 1; put(b, s, n * 2); return s + n; }
 }
 
-static void *tr_template(const void *src)
+/* 模板里各控件的位置，单位是对话框单位；第 0 项是对话框自己 */
+typedef struct { short x, y, w, h; WORD id; } Place;
+typedef struct { DLGPROC fn; LPARAM lp; int n; Place at[64]; } Layout;
+
+static void *tr_template(const void *src, Layout *lay)
 {
     const WORD *s = (const WORD *)src; Buf b = {0};
     int ex = s[0] == 1 && s[1] == 0xFFFF, cnt, i;
     DWORD style = ex ? *(DWORD *)(s + 6) : *(DWORD *)s;
     const wchar_t *face = L"Microsoft YaHei UI";
+    memcpy(&lay->at[0], s + (ex ? 9 : 5), 8); lay->n = 1;
     if (ex) { cnt = s[8]; put(&b, s, 26); s += 13; }
     else { cnt = s[4]; put(&b, s, 18); s += 9; }
     s = copy_sz(&b, s, 0);
@@ -580,6 +620,7 @@ static void *tr_template(const void *src)
         WORD cls, extra;
         if (off & 3) s = (const WORD *)((BYTE *)src + ((off + 3) & ~3u));
         align4(&b);
+        if (lay->n < 64) { memcpy(&lay->at[lay->n], s + (ex ? 6 : 4), 8); lay->at[lay->n++].id = s[ex ? 10 : 8]; }
         put(&b, s, ex ? 24 : 18); s += ex ? 12 : 9;
         cls = s[0] == 0xFFFF ? s[1] : 0;
         s = copy_sz(&b, s, 0);
@@ -591,34 +632,133 @@ static void *tr_template(const void *src)
     return b.p;
 }
 
+static HWND main_window(void);
+/* 对话框按字号换算尺寸，屏幕缩放比例大于 100% 时会跟着放大。可是游戏把对话框画进自己 480 行左右的画面里，
+   放大后就超出画面。游戏窗口已经打开时，改回原来的换算（每单位 6x13 像素的四分之一和八分之一）和 12 像素字 */
+#define DX(v) MulDiv(v, 6, 4)
+#define DY(v) MulDiv(v, 13, 8)
+/* 系统画的复选框和单选框会随屏幕缩放变大，超出控件。这里按原来的 13 像素自己画 */
+static LRESULT CALLBACK box_proc(HWND w, UINT m, WPARAM a, LPARAM b, UINT_PTR id, DWORD_PTR ref)
+{
+    LRESULT r;
+    if (m == WM_PAINT) {
+        PAINTSTRUCT ps; RECT c, k; HBRUSH br; HGDIOBJ of; wchar_t t[128];
+        HDC dc = BeginPaint(w, &ps); LRESULT st = SendMessageW(w, BM_GETSTATE, 0, 0), ck = SendMessageW(w, BM_GETCHECK, 0, 0);
+        int type = GetWindowLongW(w, GWL_STYLE) & 15, radio = type == BS_RADIOBUTTON || type == BS_AUTORADIOBUTTON;
+        GetClientRect(w, &c);
+        of = SelectObject(dc, (HGDIOBJ)SendMessageW(w, WM_GETFONT, 0, 0));
+        br = (HBRUSH)SendMessageW(GetParent(w), WM_CTLCOLORSTATIC, (WPARAM)dc, (LPARAM)w);
+        if (br) FillRect(dc, &c, br);
+        SetRect(&k, 0, (c.bottom - 13) / 2, 13, (c.bottom - 13) / 2 + 13);
+        DrawFrameControl(dc, &k, DFC_BUTTON, (radio ? DFCS_BUTTONRADIO : DFCS_BUTTONCHECK) | (ck ? DFCS_CHECKED : 0)
+            | (st & BST_PUSHED ? DFCS_PUSHED : 0) | (IsWindowEnabled(w) ? 0 : DFCS_INACTIVE));
+        GetWindowTextW(w, t, 128); c.left = 17;
+        SetBkMode(dc, TRANSPARENT);
+        if (!IsWindowEnabled(w)) SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+        DrawTextW(dc, t, -1, &c, DT_SINGLELINE | DT_VCENTER);
+        if (st & BST_FOCUS) { k = c; DrawTextW(dc, t, -1, &k, DT_SINGLELINE | DT_CALCRECT); k.left--; k.right++; k.top = 0; k.bottom = c.bottom; DrawFocusRect(dc, &k); }
+        SelectObject(dc, of); EndPaint(w, &ps);
+        return 0;
+    }
+    r = DefSubclassProc(w, m, a, b);
+    if (m == BM_SETCHECK || m == BM_SETSTATE || m == WM_SETFOCUS || m == WM_KILLFOCUS || m == WM_ENABLE || m == WM_SETTEXT || m == WM_LBUTTONDOWN || m == WM_LBUTTONUP)
+        RedrawWindow(w, 0, 0, RDW_INVALIDATE | RDW_UPDATENOW);
+    else if (m == WM_NCDESTROY) RemoveWindowSubclass(w, box_proc, id);
+    return r;
+}
+
+/* 单行标签放不下译文时，往两边的空白处放宽：右边最多 3 像素，其余往左；左对齐的只往右 */
+static int label_extra(HWND c, HFONT f, int width)
+{
+    wchar_t t[128]; char cls[16]; HDC dc; HGDIOBJ o; RECT q = {0};
+    if (!GetClassNameA(c, cls, sizeof cls) || _stricmp(cls, "Static") || (GetWindowLongW(c, GWL_STYLE) & 15) > SS_RIGHT || !GetWindowTextW(c, t, 128)) return 0;
+    dc = GetDC(c); o = SelectObject(dc, f);
+    DrawTextW(dc, t, -1, &q, DT_SINGLELINE | DT_CALCRECT);
+    SelectObject(dc, o); ReleaseDC(c, dc);
+    return q.right > width && q.right <= width + 20 ? q.right - width : 0;
+}
+
+static void fit_dialog(HWND w, const Layout *lay)
+{
+    static HFONT font; HWND m = main_window(), c; RECT r = {0}, g; POINT o = {0, 0}; char cls[32]; int i;
+    if (!m || m == w || !GetClassNameA(m, cls, sizeof cls) || strcmp(cls, "Claw") || !IsWindowVisible(m)) return;
+    if (!font) {
+        LOGFONTW lf = {0};
+        lf.lfHeight = -12; lf.lfCharSet = DEFAULT_CHARSET; lf.lfQuality = NONANTIALIASED_QUALITY; wcscpy(lf.lfFaceName, g_facePixel);
+        font = p_CreateFontIndirectW(&lf);
+    }
+    SendMessageW(w, WM_SETFONT, (WPARAM)font, 0);
+    for (i = 1, c = GetWindow(w, GW_CHILD); c && i < lay->n; i++, c = GetWindow(c, GW_HWNDNEXT)) {
+        const Place *p = &lay->at[i];
+        if ((WORD)GetDlgCtrlID(c) != p->id) { logf_("dialog item %d: id %d, expected %d", i, GetDlgCtrlID(c), p->id); break; }
+        SendMessageW(c, WM_SETFONT, (WPARAM)font, 0);
+        {
+            int x = DX(p->x), cx = DX(p->w), k = p->h <= 10 ? label_extra(c, font, cx) : 0, st = GetWindowLongW(c, GWL_STYLE) & 15;
+            if (k && st == SS_RIGHT) x -= k > 3 ? k - 3 : 0;
+            else if (k && st == SS_CENTER) x -= k / 2;
+            MoveWindow(c, x, DY(p->y), cx + k, DY(p->h), FALSE);
+            if (GetClassNameA(c, cls, sizeof cls) && !_stricmp(cls, "Button") && st >= BS_CHECKBOX && st <= BS_AUTORADIOBUTTON && st != BS_GROUPBOX && st != BS_USERBUTTON)
+                SetWindowSubclass(c, box_proc, 1, 0);
+        }
+    }
+    r.right = DX(lay->at[0].w); r.bottom = DY(lay->at[0].h);
+    AdjustWindowRectEx(&r, GetWindowLongW(w, GWL_STYLE), FALSE, GetWindowLongW(w, GWL_EXSTYLE));
+    r.right -= r.left; r.bottom -= r.top;
+    GetClientRect(m, &g); ClientToScreen(m, &o);
+    MoveWindow(w, o.x + (g.right - r.right) / 2, o.y + (g.bottom - r.bottom) / 2, r.right, r.bottom, FALSE);
+}
+
+/* 只经手 WM_INITDIALOG：先排好版，再把窗口过程换回游戏自己的 */
+static Layout *g_lay;
+static INT_PTR CALLBACK dlg_proc(HWND w, UINT m, WPARAM a, LPARAM b)
+{
+    if (m == WM_INITDIALOG) {
+        Layout *lay = (Layout *)b;
+        SetWindowLongW(w, DWL_DLGPROC, (LONG)lay->fn);
+        fit_dialog(w, lay);
+        return lay->fn ? lay->fn(w, m, a, lay->lp) : TRUE;
+    }
+    return g_lay && g_lay->fn ? g_lay->fn(w, m, a, b) : FALSE;
+}
+
 static INT_PTR WINAPI h_DialogBoxParamA(HINSTANCE hi, LPCSTR name, HWND w, DLGPROC fn, LPARAM lp)
 {
     HRSRC r = FindResourceA(hi, name, (LPCSTR)RT_DIALOG);
     HGLOBAL g = r ? LoadResource(hi, r) : 0;
     const void *t = g ? LockResource(g) : 0;
-    void *c; INT_PTR ret;
+    void *c; INT_PTR ret; Layout lay = {fn, lp};
     if (!t) return o_DialogBoxParamA(hi, name, w, fn, lp);
-    c = tr_template(t);
+    c = tr_template(t, &lay);
     /* 用 W 版创建，控件才能保存系统代码页之外的汉字 */
-    ret = DialogBoxIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, fn, lp);
+    g_lay = &lay;
+    ret = DialogBoxIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, dlg_proc, (LPARAM)&lay);
+    if (g_lay == &lay) g_lay = 0;
     free(c);
     return ret;
 }
 
 static HWND WINAPI h_CreateDialogIndirectParamA(HINSTANCE hi, LPCDLGTEMPLATEA t, HWND w, DLGPROC fn, LPARAM lp)
 {
-    void *c; HWND r;
+    void *c; HWND r; Layout lay = {fn, lp};
     if (!t) return o_CreateDialogIndirectParamA(hi, t, w, fn, lp);
-    c = tr_template(t);
-    r = CreateDialogIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, fn, lp);
+    c = tr_template(t, &lay);
+    g_lay = &lay;
+    r = CreateDialogIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, dlg_proc, (LPARAM)&lay);
+    if (g_lay == &lay) g_lay = 0;
     free(c);
     return r;
 }
 
 /* ---------- 字幕窗口 ---------- */
-static HWND g_ov; static HWND g_owner;
-static MCIDEVICEID g_dev; static int g_clip = -1, g_frames, g_shown = -1, g_pw, g_ph, g_px, g_py;
-static const Voice *g_say; static DWORD g_say_end, g_ov_thread;
+/* 几个角色会同时说话，每句占一个窗口。0 号窗口也用来放过场动画的字幕 */
+#define SLOTS 4
+typedef struct { BYTE *p; DWORD vt, id; int bubble; } Speaker;
+typedef struct { HWND w; const Voice *v; DWORD start, end; Speaker who; int gx, gy, x, y, cx, cy, sw, sh; } Slot;
+typedef struct { int x, y, w, h, gw, gh; } View; /* 画面在屏幕上的位置，和游戏自己的分辨率 */
+static Slot g_slot[SLOTS]; static HWND g_owner; static View g_view;
+static MCIDEVICEID g_dev; static int g_clip = -1, g_frames, g_shown = -1;
+static DWORD g_ov_thread, g_ov_time; static int g_say_level;
+static BYTE *(*p_claw)(void); static int (*p_camera)(int *, int *);
 
 static HWND main_window(void)
 {
@@ -635,7 +775,7 @@ static HWND main_window(void)
 static HBITMAP render(const wchar_t *text, int maxw, int px, int *w, int *h, DWORD **bits)
 {
     HDC dc = CreateCompatibleDC(0); LOGFONTW lf = {0}; HFONT f; HGDIOBJ of, ob;
-    RECT rc = {0, 0, maxw, 0}; BITMAPINFO bi = {0}; HBITMAP bm; DWORD *p; BYTE *m;
+    RECT rc = {0, 0, maxw, 0}; BITMAPINFO bi = {0}; HBITMAP bm; DWORD *p; BYTE *m, *d;
     int r = px / 11 + 1, W, H, x, y, i, j;
     lf.lfHeight = -px; lf.lfWeight = FW_BOLD; lf.lfCharSet = DEFAULT_CHARSET; lf.lfQuality = ANTIALIASED_QUALITY;
     wcscpy(lf.lfFaceName, g_faceSerif);
@@ -652,41 +792,122 @@ static HBITMAP render(const wchar_t *text, int maxw, int px, int *w, int *h, DWO
     GdiFlush();
     m = (BYTE *)malloc(W * H);
     for (i = 0; i < W * H; i++) m[i] = (BYTE)(p[i] >> 8);
-    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-        int e = 0, c = m[y * W + x], a, v;
-        for (j = -r; j <= r && e < 255; j++) for (i = -r; i <= r; i++) {
+    /* 描边：只需从笔画边缘的像素向外扩，四周都是实心的像素不用管 */
+    d = (BYTE *)malloc(W * H); memcpy(d, m, W * H);
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+        BYTE *q = m + y * W + x, c = *q;
+        if (!c || (c == 255 && q[-1] == 255 && q[1] == 255 && q[-W] == 255 && q[W] == 255)) continue;
+        for (j = -r; j <= r; j++) for (i = -r; i <= r; i++) {
             int yy = y + j, xx = x + i;
             if (i * i + j * j > r * r + 1 || xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-            if (m[yy * W + xx] > e) e = m[yy * W + xx];
+            if (d[yy * W + xx] < c) d[yy * W + xx] = c;
         }
-        a = c + (255 - c) * e / 255 * 230 / 255; v = c;
-        p[y * W + x] = (DWORD)a << 24 | v << 16 | (v * 250 / 255) << 8 | (v * 235 / 255);
     }
-    free(m);
+    for (i = 0; i < W * H; i++) {
+        int v = m[i], a = v + (255 - v) * d[i] / 255 * 230 / 255;
+        p[i] = (DWORD)a << 24 | v << 16 | (v * 250 / 255) << 8 | (v * 235 / 255);
+    }
+    free(m); free(d);
     SelectObject(dc, ob); SelectObject(dc, of); DeleteObject(f); DeleteDC(dc);
     *w = W; *h = H; *bits = p;
     return bm;
 }
 
-static void overlay_show(const wchar_t *text)
+/* 画面放大组件会让 GetClientRect 报告游戏自己的分辨率，窗口的实际大小要从 GetWindowInfo 取 */
+static int get_view(View *v)
 {
-    RECT c; POINT o = {0, 0}, z = {0, 0}, pos; SIZE s; int W, H, w, h, px;
-    HBITMAP bm; DWORD *bits; HDC dc; HGDIOBJ ob; BLENDFUNCTION bf = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
-    if (!text || !g_owner || !GetClientRect(g_owner, &c)) { ShowWindow(g_ov, SW_HIDE); return; }
-    ClientToScreen(g_owner, &o);
-    W = c.right; H = c.bottom;
-    if (W < 64 || H < 64) return;
-    px = g_clip >= 0 ? H / 20 : H / 24; if (px < 14) px = 14;
-    bm = render(text, W * 9 / 10, px, &w, &h, &bits);
-    dc = CreateCompatibleDC(0); ob = SelectObject(dc, bm);
-    pos.x = o.x + (W - w) / 2; pos.y = o.y + H - h - H / 24;
-    s.cx = w; s.cy = h;
-    UpdateLayeredWindow(g_ov, 0, &pos, &s, dc, &z, 0, &bf, ULW_ALPHA);
-    SelectObject(dc, ob); DeleteDC(dc); DeleteObject(bm);
-    ShowWindow(g_ov, SW_SHOWNOACTIVATE);
-    g_pw = W; g_ph = H; g_px = o.x; g_py = o.y;
+    WINDOWINFO wi; RECT c; int W, H;
+    wi.cbSize = sizeof wi;
+    if (!g_owner || !GetWindowInfo(g_owner, &wi) || !GetClientRect(g_owner, &c)) return 0;
+    W = wi.rcClient.right - wi.rcClient.left; H = wi.rcClient.bottom - wi.rcClient.top;
+    if (W < 64 || H < 64 || c.right < 64 || c.bottom < 64) return 0;
+    v->gw = c.right; v->gh = c.bottom;
+    /* 按比例放大后居中，两侧或上下可能留黑边 */
+    if ((double)W / c.right < (double)H / c.bottom) { v->w = W; v->h = MulDiv(c.bottom, W, c.right); }
+    else { v->h = H; v->w = MulDiv(c.right, H, c.bottom); }
+    v->x = wi.rcClient.left + (W - v->w) / 2; v->y = wi.rcClient.top + (H - v->h) / 2;
+    return 1;
 }
 
+static void slot_move(Slot *s, int x, int y)
+{
+    POINT pos;
+    if (s->x == x && s->y == y) return;
+    pos.x = s->x = x; pos.y = s->y = y;
+    UpdateLayeredWindow(s->w, 0, &pos, 0, 0, 0, 0, 0, 0);
+}
+
+/* 重画一个窗口里的文字，不改位置。movie 为真时用过场字幕的字号 */
+static void slot_text(Slot *s, const wchar_t *text, int movie)
+{
+    POINT z = {0, 0}; SIZE sz; int w, h, px = movie ? g_view.h / 20 : g_view.h / 28;
+    HBITMAP bm; DWORD *bits; HDC dc; HGDIOBJ ob; BLENDFUNCTION bf = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+    if (px < 14) px = 14;
+    bm = render(text, s->who.p ? g_view.w * 4 / 10 : g_view.w * 9 / 10, px, &w, &h, &bits);
+    dc = CreateCompatibleDC(0); ob = SelectObject(dc, bm);
+    sz.cx = s->cx = w; sz.cy = s->cy = h; s->sw = g_view.w; s->sh = g_view.h; s->x = s->y = -32000;
+    { POINT pos = {-32000, -32000}; UpdateLayeredWindow(s->w, 0, &pos, &sz, dc, &z, 0, &bf, ULW_ALPHA); }
+    SelectObject(dc, ob); DeleteDC(dc); DeleteObject(bm);
+}
+
+/* 说话的角色还在不在。对象被删除后地址可能挪作他用，所以同时核对虚表和编号 */
+static int alive(const Speaker *k)
+{
+    return k->p && !IsBadReadPtr(k->p, 0x1A0) && *(DWORD *)k->p == k->vt && *(DWORD *)(k->p + 4) == k->id && !(*(DWORD *)(k->p + 8) & 0x10000);
+}
+static void set_speaker(Speaker *k, BYTE *obj, int bubble)
+{
+    memset(k, 0, sizeof *k);
+    if (!obj || IsBadReadPtr(obj, 0x1A0)) return;
+    k->p = obj; k->vt = *(DWORD *)obj; k->id = *(DWORD *)(obj + 4); k->bubble = bubble;
+}
+/* 角色头顶在游戏画面里的坐标 */
+static int head_of(const Speaker *k, int *x, int *y)
+{
+    int cx, cy, top;
+    if (!alive(k) || !p_camera || !p_camera(&cx, &cy)) return 0;
+    top = *(int *)(k->p + 0x138);
+    if (top > 0 || top < -200) top = -60;
+    *x = *(int *)(k->p + 0x5C) - cx;
+    *y = *(int *)(k->p + 0x60) - cy + top - (k->bubble ? 48 : 6); /* 有说话气泡的再让出气泡的高度 */
+    return 1;
+}
+
+/* 摆放各条字幕：有说话角色的放在头顶，其余在画面底部；互相重叠时后说的往上让 */
+static void slots_place(void)
+{
+    int i, j, k, n = 0, order[SLOTS], x, y, m = g_view.h / 60;
+    for (i = 0; i < SLOTS; i++) if (g_slot[i].v) {
+        for (j = n++; j > 0 && (int)(g_slot[order[j - 1]].start - g_slot[i].start) > 0; j--) order[j] = order[j - 1];
+        order[j] = i;
+    }
+    for (i = 0; i < n; i++) {
+        Slot *s = &g_slot[order[i]];
+        if (s->who.p) {
+            int gx, gy;
+            if (head_of(&s->who, &gx, &gy)) { s->gx = gx; s->gy = gy; } /* 角色已消失则留在最后的位置 */
+            x = g_view.x + MulDiv(s->gx, g_view.w, g_view.gw) - s->cx / 2;
+            y = g_view.y + MulDiv(s->gy, g_view.h, g_view.gh) - s->cy;
+        } else {
+            x = g_view.x + (g_view.w - s->cx) / 2;
+            y = g_view.y + g_view.h - s->cy - g_view.h / 24;
+        }
+        if (x > g_view.x + g_view.w - m - s->cx) x = g_view.x + g_view.w - m - s->cx;
+        if (x < g_view.x + m) x = g_view.x + m;
+        if (y > g_view.y + g_view.h - m - s->cy) y = g_view.y + g_view.h - m - s->cy;
+        if (y < g_view.y + m) y = g_view.y + m;
+        for (k = 0; k < 2; k++) for (j = 0; j < i; j++) { /* 上方没有空间时改放到下面 */
+            Slot *q = &g_slot[order[j]];
+            if (x < q->x + q->cx && q->x < x + s->cx && y < q->y + q->cy && q->y < y + s->cy)
+                y = q->y - s->cy >= g_view.y ? q->y - s->cy : q->y + q->cy;
+        }
+        slot_move(s, x, y);
+    }
+}
+
+static void slot_hide(Slot *s) { s->v = 0; if (s->w) ShowWindow(s->w, SW_HIDE); }
+
+static int (*p_level)(void);
 static int movie_pos(void)
 {
     MCI_STATUS_PARMS sp = {0};
@@ -697,24 +918,29 @@ static int movie_pos(void)
 
 static void tick(void)
 {
-    int t = movie_pos(), i, k = -1; RECT c; POINT o = {0, 0};
+    int t = movie_pos(), i, k = -1; View v; Slot *s = &g_slot[0];
     if (t < 0) return;
     for (i = 0; i < g_ncue; i++) if (g_cue[i].clip == g_clip && t >= g_cue[i].a && t < g_cue[i].b) { k = i; break; }
-    if (g_owner && GetClientRect(g_owner, &c)) ClientToScreen(g_owner, &o);
-    if (k == g_shown && (k < 0 || (c.right == g_pw && c.bottom == g_ph && o.x == g_px && o.y == g_py))) return;
+    if (!get_view(&v)) k = -1;
+    if (k == g_shown && (k < 0 || !memcmp(&v, &g_view, sizeof v))) return;
     g_shown = k;
-    overlay_show(k < 0 ? 0 : g_cue[k].text);
+    if (k < 0) { slot_hide(s); return; }
+    g_view = v; memset(&s->who, 0, sizeof s->who);
+    slot_text(s, g_cue[k].text, 1);
+    slot_move(s, v.x + (v.w - s->cx) / 2, v.y + v.h - s->cy - v.h / 24);
+    ShowWindow(s->w, SW_SHOWNOACTIVATE);
 }
 
 static void say_tick(void)
 {
-    RECT c; POINT o = {0, 0};
-    if (!g_say) return;
-    if ((int)(GetTickCount() - g_say_end) >= 0) { g_say = 0; overlay_show(0); return; }
-    if (g_owner && GetClientRect(g_owner, &c)) {
-        ClientToScreen(g_owner, &o);
-        if (c.right != g_pw || c.bottom != g_ph || o.x != g_px || o.y != g_py) overlay_show(g_say->text);
+    int i, n = 0; View v; DWORD now = GetTickCount();
+    for (i = 0; i < SLOTS; i++) if (g_slot[i].v) {
+        if ((int)(now - g_slot[i].end) >= 0 || p_level() != g_say_level) slot_hide(&g_slot[i]); else n++;
     }
+    if (!n || !get_view(&v)) return;
+    g_view = v;
+    for (i = 0; i < SLOTS; i++) if (g_slot[i].v && (g_slot[i].sw != v.w || g_slot[i].sh != v.h)) slot_text(&g_slot[i], g_slot[i].v->text, 0);
+    slots_place();
 }
 
 static LRESULT CALLBACK ov_proc(HWND w, UINT m, WPARAM a, LPARAM b)
@@ -725,28 +951,33 @@ static LRESULT CALLBACK ov_proc(HWND w, UINT m, WPARAM a, LPARAM b)
     return DefWindowProcW(w, m, a, b);
 }
 
+static void overlay_stop(void)
+{
+    int i;
+    for (i = 0; i < SLOTS; i++) { if (g_slot[i].w && IsWindow(g_slot[i].w)) DestroyWindow(g_slot[i].w); memset(&g_slot[i], 0, sizeof g_slot[i]); }
+    g_shown = -1;
+}
+
 static void overlay_start(void)
 {
-    static int reg;
+    static int reg; int i;
     HINSTANCE hi = GetModuleHandleA(0);
     if (!reg) {
         WNDCLASSW wc = {0};
         wc.lpfnWndProc = ov_proc; wc.hInstance = hi; wc.lpszClassName = L"ClawCNSubtitle";
         RegisterClassW(&wc); reg = 1;
     }
+    overlay_stop();
     g_owner = main_window();
-    if (g_ov && IsWindow(g_ov)) DestroyWindow(g_ov);
-    g_ov = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, L"ClawCNSubtitle", L"", WS_POPUP, 0, 0, 1, 1, g_owner, 0, hi, 0);
-    g_shown = -1; g_say = 0; g_ov_thread = GetCurrentThreadId();
-    SetTimer(g_ov, 1, 40, 0);
-    logf_("overlay clip=%d owner=%p window=%p frames=%d", g_clip, g_owner, g_ov, g_frames);
+    for (i = 0; i < SLOTS; i++)
+        g_slot[i].w = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, L"ClawCNSubtitle", L"", WS_POPUP, 0, 0, 1, 1, g_owner, 0, hi, 0);
+    g_ov_thread = GetCurrentThreadId();
+    SetTimer(g_slot[0].w, 1, 30, 0);
+    get_view(&g_view);
+    logf_("overlay clip=%d owner=%p view=%d,%d %dx%d game=%dx%d frames=%d", g_clip, g_owner, g_view.x, g_view.y, g_view.w, g_view.h, g_view.gw, g_view.gh, g_frames);
 }
 
-static void overlay_stop(void)
-{
-    if (g_ov) { DestroyWindow(g_ov); g_ov = 0; }
-    g_clip = -1; g_dev = 0; g_say = 0;
-}
+static void movie_stop(void) { overlay_stop(); g_clip = -1; g_dev = 0; }
 
 static int clip_of(const char *s)
 {
@@ -762,14 +993,14 @@ static int clip_of(const char *s)
 static MCIERROR WINAPI h_mciSendCommandA(MCIDEVICEID id, UINT msg, DWORD_PTR fl, DWORD_PTR lp)
 {
     MCIERROR r;
-    if (g_dev && id == g_dev && (msg == MCI_CLOSE || msg == MCI_STOP)) overlay_stop();
+    if (g_dev && id == g_dev && (msg == MCI_CLOSE || msg == MCI_STOP)) movie_stop();
     r = o_mciSendCommandA(id, msg, fl, lp);
     if (r) return r;
     if (msg == MCI_OPEN && (fl & MCI_OPEN_ELEMENT) && !(fl & MCI_OPEN_ELEMENT_ID)) {
         MCI_OPEN_PARMSA *op = (MCI_OPEN_PARMSA *)lp;
         int c = clip_of(op->lpstrElementName);
         logf_("mci open %s -> %d", op->lpstrElementName, c);
-        if (c >= 0) { overlay_stop(); g_clip = c; g_dev = op->wDeviceID; }
+        if (c >= 0) { movie_stop(); g_clip = c; g_dev = op->wDeviceID; }
     } else if (msg == MCI_PLAY && g_dev && id == g_dev) {
         MCI_STATUS_PARMS sp = {0};
         sp.dwItem = MCI_STATUS_TIME_FORMAT;
@@ -780,54 +1011,161 @@ static MCIERROR WINAPI h_mciSendCommandA(MCIDEVICEID id, UINT msg, DWORD_PTR fl,
 }
 
 /* ---------- 关卡内语音 ---------- */
-/* 引擎先按名字从 CMapStringToPtr 取音效（指针 +0x10 是声音缓冲对象），再播放缓冲对象。
-   两处都挂上：取音效时记下“对象 -> 字幕”，播放时按对象显示 */
+/* 引擎把音效按名字存在 CMapStringToPtr 里，值的 +0x10 是声音缓冲对象，播放的是缓冲对象。角色对象会把
+   查到的音效存下来反复用，所以播放时才在表里反查名字：先查当前关卡的音效表，再查见过的表 */
 #define EXE_LEVEL (*(int *)0x5360AC)
 #define EXE_VOLUME (*(int *)0x530990)
-typedef struct { void *holder; const Voice *v; } Heard;
-static Heard g_heard[256]; static int g_nheard, g_heard_level = -1;
+static BYTE *g_map[8]; static int g_nmap;
 static BOOL (__fastcall *o_Lookup)(void *, void *, LPCSTR, void **);
 static int (__fastcall *o_Play)(void *, void *, int, int, int, int);
-static int (*p_level)(void);
+static int (__fastcall *o_Step)(void *, void *, int);
 static int exe_level(void) { return EXE_LEVEL; }
 
-static void voice_seen(const char *name, void *holder)
+/* 沿一串偏移取指针，任何一步读不到就返回 0 */
+static BYTE *chain(DWORD base, int n, ...)
 {
-    const Voice *v; int i, lv = p_level();
-    if (lv != g_heard_level) { g_nheard = 0; g_heard_level = lv; }
-    for (i = 0; i < g_nheard; i++) if (g_heard[i].holder == holder) break;
-    for (v = g_voice[hash(name, (int)strlen(name))]; v; v = v->next)
-        if ((!v->level || v->level == lv) && !strcmp(v->name, name)) break;
-    if (i < g_nheard) {
-        if (v) g_heard[i].v = v; else g_heard[i] = g_heard[--g_nheard]; /* 地址被别的资源重用 */
-    } else if (v && g_nheard < 256) { g_heard[g_nheard].holder = holder; g_heard[g_nheard++].v = v; }
+    BYTE *p; va_list ap;
+    if (IsBadReadPtr((void *)base, 4)) return 0;
+    p = *(BYTE **)base;
+    va_start(ap, n);
+    while (n-- > 0 && p) { p += va_arg(ap, int); p = IsBadReadPtr(p, 4) ? 0 : *(BYTE **)p; }
+    va_end(ap);
+    return p;
+}
+static BYTE *exe_claw(void) { return chain(0x5365D4, 0); }
+static int exe_camera(int *x, int *y)
+{
+    BYTE *plane = chain(0x535910, 3, 0x30, 0x24, 0x5C);
+    if (!plane || IsBadReadPtr(plane + 0x40, 8)) return 0;
+    *x = *(int *)(plane + 0x40); *y = *(int *)(plane + 0x44);
+    return 1;
 }
 
-static void voice_play(void *buf, int vol, int full)
+static const Voice *voice_named(const char *name)
 {
-    int i; const Voice *v;
-    for (i = 0; i < g_nheard; i++) if (((void **)g_heard[i].holder)[4] == buf) break;
-    if (i == g_nheard || g_clip >= 0) return;
-    v = g_heard[i].v;
-    if (v->prio < 2 && vol * 2 < full) return;          /* 远处敌人的话听不清，不显示 */
-    if (g_say && g_say->prio > v->prio) return;
-    if (!g_ov || !IsWindow(g_ov)) overlay_start();
-    if (GetCurrentThreadId() != g_ov_thread) return;
-    g_say_end = GetTickCount() + v->ms;
-    if (g_say != v) { g_say = v; overlay_show(v->text); }
+    const Voice *v; int lv = p_level();
+    for (v = g_voice[hash(name, (int)strlen(name))]; v; v = v->next)
+        if ((!v->level || v->level == lv) && !strcmp(v->name, name)) return v;
+    return 0;
+}
+
+/* 表的布局：+4 桶数组，+8 桶数；节点依次为 下一个、散列值、名字、值 */
+static const Voice *voice_in_map(BYTE *map, void *buf)
+{
+    BYTE **tab; DWORD n, i; int left = 20000;
+    if (!map || IsBadReadPtr(map, 12)) return 0;
+    tab = *(BYTE ***)(map + 4); n = *(DWORD *)(map + 8);
+    if (!tab || !n || n > 65536 || IsBadReadPtr(tab, n * 4)) return 0;
+    for (i = 0; i < n; i++) {
+        BYTE *a;
+        for (a = tab[i]; a && left-- > 0; a = *(BYTE **)a) {
+            const char *name; BYTE *val; const Voice *v;
+            if (IsBadReadPtr(a, 16)) break;
+            name = *(const char **)(a + 8); val = *(BYTE **)(a + 12);
+            if (!val || IsBadReadPtr(val, 20) || *(void **)(val + 16) != buf || !name || IsBadStringPtrA(name, 64)) continue;
+            v = voice_named(name);
+            logf_("play %s level=%d%s", name, p_level(), v ? "" : " (no subtitle)");
+            return v;
+        }
+    }
+    return 0;
+}
+
+static const Voice *voice_of(void *buf)
+{
+    int i; const Voice *v = 0;
+    if (!IsBadReadPtr((void *)0x535910, 4)) { BYTE *g = chain(0x535910, 2, 0x30, 0x28); if (g) v = voice_in_map(g + 0x10, buf); }
+    for (i = 0; !v && i < g_nmap; i++) v = voice_in_map(g_map[i], buf);
+    return v;
+}
+
+static void map_seen(BYTE *map, const char *name)
+{
+    const Voice *v; int i;
+    for (i = 0; i < g_nmap; i++) if (g_map[i] == map) return;
+    for (v = g_voice[hash(name, (int)strlen(name))]; v && strcmp(v->name, name); v = v->next);
+    if (!v) return;
+    if (g_nmap == 8) memmove(g_map, g_map + 1, sizeof g_map - sizeof *g_map), g_nmap--;
+    g_map[g_nmap++] = map;
+}
+
+/* 没有直接说明是谁在说的，按名字判断：CLAW 和关卡触发的话都是猫爪船长说的 */
+static int by_claw(const char *n)
+{
+    return !strncmp(n, "CLAW_", 5) || !strcmp(n, "GAME_CURSE") || !strncmp(n, "LEVEL_TRIGGER", 13) || !strcmp(n, "LEVEL_STAGING_CLAW");
+}
+
+static void voice_play(const Voice *v, BYTE *obj, int bubble, int vol, int full)
+{
+    Speaker k; Slot *s = 0; int i, x, y;
+    if (!v || g_clip >= 0) return;
+    if (!obj && by_claw(v->name) && p_claw) obj = p_claw();
+    set_speaker(&k, obj, bubble);
+    if (!g_slot[0].w || !IsWindow(g_slot[0].w)) overlay_start();
+    if (GetCurrentThreadId() != g_ov_thread || !get_view(&g_view)) return;
+    if (v->prio < 2 && !bubble) { /* 画面外的角色、远处听不清的话不显示 */
+        if (head_of(&k, &x, &y)) { if (x < -g_view.gw / 8 || x > g_view.gw * 9 / 8 || y < -g_view.gh / 8 || y > g_view.gh * 5 / 4) return; }
+        else if (vol * 4 < full) return;
+    }
+    if (p_level() != g_say_level) { for (i = 0; i < SLOTS; i++) slot_hide(&g_slot[i]); g_say_level = p_level(); }
+    /* 同一角色的新话顶掉旧话；否则找空位；都占满时顶掉不比它重要的、最早结束的一句 */
+    for (i = 0; i < SLOTS && !s; i++) if (g_slot[i].v && g_slot[i].who.p == k.p && (k.p || g_slot[i].v == v)) s = &g_slot[i];
+    for (i = 0; i < SLOTS && !s; i++) if (!g_slot[i].v) s = &g_slot[i];
+    if (!s) for (i = 0; i < SLOTS; i++) if (g_slot[i].v->prio <= v->prio && (!s || (int)(g_slot[i].end - s->end) < 0)) s = &g_slot[i];
+    if (!s) return;
+    s->start = GetTickCount(); s->end = s->start + v->ms;
+    if (s->v != v || s->who.p != k.p || s->sw != g_view.w || s->sh != g_view.h) {
+        s->v = v; s->who = k; s->gx = g_view.gw / 2; s->gy = g_view.gh / 2;
+        slot_text(s, v->text, 0);
+    }
+    slots_place();
+    ShowWindow(s->w, SW_SHOWNOACTIVATE);
 }
 
 static BOOL __fastcall h_Lookup(void *self, void *edx, LPCSTR name, void **out)
 {
     BOOL r = o_Lookup(self, edx, name, out);
-    if (r && name && out && *out && (*name == 'L' || *name == 'C' || *name == 'G' || *name == 'B')) voice_seen(name, *out);
+    if (r && name && (*name == 'L' || *name == 'C' || *name == 'G' || *name == 'B')) map_seen(self, name);
     return r;
+}
+
+/* 每个角色每帧推进动画时调用，动画里带的音效在此期间播放。this 是角色对象 +0x1A0 处的动画部分 */
+static BYTE *g_actor;
+static int __fastcall h_Step(void *self, void *edx, int ms)
+{
+    BYTE *old = g_actor; int r; DWORD now;
+    g_actor = (BYTE *)self - 0x1A0;
+    r = o_Step(self, edx, ms);
+    g_actor = old;
+    /* 借这里让字幕跟紧角色，只靠定时器会一顿一顿 */
+    if (g_clip < 0 && (now = timeGetTime()) - g_ov_time >= 8) {
+        int i;
+        g_ov_time = now;
+        for (i = 0; i < SLOTS; i++) if (g_slot[i].v) { if (GetCurrentThreadId() == g_ov_thread) say_tick(); break; }
+    }
+    return r;
+}
+/* 动画部分也可能属于别的结构，虚表落在游戏只读数据段里的才是角色对象 */
+static BYTE *actor(void)
+{
+    DWORD vt;
+    if (!g_actor || IsBadReadPtr(g_actor, 0x1A0)) return 0;
+    vt = *(DWORD *)g_actor;
+    return vt >= 0x50C000 && vt < 0x520000 ? g_actor : 0;
 }
 
 static int __fastcall h_Play(void *self, void *edx, int vol, int b, int c, int d)
 {
+    DWORD ra = (DWORD)_ReturnAddress();
     int r = o_Play(self, edx, vol, b, c, d);
-    if (r) voice_play(self, vol, EXE_VOLUME);
+    if (r) {
+        const Voice *v = voice_of(self);
+        if (v) {
+            if (ra == 0x48FA4E) voice_play(v, exe_claw(), 1, vol, EXE_VOLUME);              /* 猫爪船长的说话气泡 */
+            else if (ra == 0x490085) voice_play(v, chain(0x53B0E8, 0), 1, vol, EXE_VOLUME); /* 敌人的说话气泡 */
+            else voice_play(v, actor(), 0, vol, EXE_VOLUME);
+        }
+    }
     return r;
 }
 
@@ -878,10 +1216,11 @@ EXPORT int __cdecl clawcn_init(int flags)
     n += hook("winmm.dll", "mciSendCommandA", h_mciSendCommandA, (void **)&o_mciSendCommandA);
     n += hook("user32.dll", "CreateWindowExA", h_CreateWindowExA, (void **)&o_CreateWindowExA);
     n += hook("user32.dll", "SendMessageA", h_SendMessageA, (void **)&o_SendMessageA);
-    p_level = exe_level;
+    p_level = exe_level; p_claw = exe_claw; p_camera = exe_camera;
     if (g_opt_voice && !(flags & 2)) {
         n += hook_exe(0x4FC6B4, "\x55\x8B\xEC\x8D\x45\x08", 6, h_Lookup, (void **)&o_Lookup);
         n += hook_exe(0x4B3DA0, "\x8B\x41\x10\x57\x8B\x50\x78", 7, h_Play, (void **)&o_Play);
+        n += hook_exe(0x4C8550, "\x83\xEC\x08\x55\x56", 5, h_Step, (void **)&o_Step);
     }
     logf_("ready: %d hooks, %d patterns, %d cues, %d voices", n, g_npat, g_ncue, g_nvoice);
     return done = n;
@@ -903,10 +1242,16 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID r)
     return TRUE;
 }
 
-/* 离线测试用：不经游戏本体，直接走语音登记和播放逻辑 */
-static int g_test_level; static int test_level(void) { return g_test_level; }
-EXPORT void __cdecl clawcn_test_voice(int level, const char *name, void **holder)
+/* 离线测试用：不经游戏本体，由测试程序给出关卡、镜头和音效表 */
+static int g_test_level, g_test_cam[2]; static int test_level(void) { return g_test_level; }
+static BYTE *test_claw(void) { return 0; }
+static int test_camera(int *x, int *y) { *x = g_test_cam[0]; *y = g_test_cam[1]; return 1; }
+EXPORT int __cdecl clawcn_test_voice(int level, void *map, void *buf, void *obj, int bubble, int camx, int camy)
 {
-    p_level = test_level; g_test_level = level;
-    voice_seen(name, holder); voice_play(holder[4], 100, 100);
+    const Voice *v;
+    p_level = test_level; p_claw = test_claw; p_camera = test_camera;
+    g_test_level = level; g_test_cam[0] = camx; g_test_cam[1] = camy;
+    v = voice_in_map(map, buf);
+    voice_play(v, obj, bubble, 100, 100);
+    return v != 0;
 }

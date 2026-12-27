@@ -16,7 +16,11 @@ int wmain(int argc, wchar_t** argv) {
         printf("%s: %s\n", what, u);
         return r.ok;
     };
-    if (inspect(g, p) != State::Ready) return printf("not ready\n"), 1;
+    std::wstring file;
+    const State state = inspect(g, p, &file);
+    say("状态", {true, describe(state, file)});
+    // 带第四个参数时保留安装结果，也可以从别的版本更新
+    if (state != State::Ready && !(argc > 4 && state == State::OtherVersion)) return printf("not ready\n"), 1;
     ULONGLONG at = GetTickCount64();
     if (!say("安装", install(g, p)) || inspect(g, p) != State::Installed) return 1;
     printf("%llu 毫秒\n", GetTickCount64() - at);

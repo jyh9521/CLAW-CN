@@ -222,7 +222,7 @@ Magic:	魔法：
 Dynamite:	炸药：
 Ammo:	弹药：
 Health:	生命：
-Lives:	生命数：
+Lives:	命数：
 Score :	得分：
 Score:	得分：
 Saved:	存档：
@@ -464,8 +464,8 @@ Open GitHub	打开 GitHub
 [X] %s	[X] %s
 [ ] %s	[ ] %s
 --- GRAPHICS & DISPLAY SETTINGS ---	--- 画面与显示设置 ---
-Show Health Bar	显示血条
-Show Health Details	显示生命数值
+Show Health Bar	显示敌人血条
+Show Health Details	显示敌人生命数值
 Show Enemy Extra Details	显示敌人详细信息
 Darkness (wip)	黑暗效果（开发中）
 Show Tutorial Prompt	显示教学提示
@@ -534,7 +534,7 @@ Trigger Powerup : %s	使用强化道具：%s
 Toggle Powerup Forward : %s	下一个强化道具：%s
 --- GAMEPLAY PATCHES ---	--- 玩法补丁 ---
 Gameplay patches are managed by the current CAFTA map.	玩法补丁由当前 CAFTA 地图控制
-Necklace patch	项链补丁
+Necklace patch	项链宝物补丁
 (Requires game restart to apply changes)	（重启游戏后生效）
 Disable lift key combination	禁用举起组合键
 (Takes effect immediately; persists between levels)	（立即生效，换关后保留）
@@ -556,7 +556,7 @@ Restore all graphics settings to their defaults?	要将所有画面设置恢复�
 This will overwrite your current graphics settings.	当前的画面设置将被覆盖
 The resolution changes immediately.	分辨率会立即改变
 Restore all patch settings to their defaults?	要将所有补丁设置恢复为默认值吗？
-The Necklace patch requires a full game restart.	项链补丁需要退出并重新启动游戏才会生效
+The Necklace patch requires a full game restart.	项链宝物补丁需要退出并重新启动游戏才会生效
 The lift patch and console apply immediately.	举起补丁和控制台会立即生效
 Restore all camera settings to their defaults?	要将所有镜头设置恢复为默认值吗？
 This will overwrite your current camera settings.	当前的镜头设置将被覆盖
