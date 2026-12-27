@@ -44,4 +44,4 @@
 
 ## 许可
 
-代码使用 [MIT](LICENSE)，译文使用 [CC BY-SA 4.0](LICENSE-translations.md)，字体的 OFL 许可证在 [fonts](fonts)。游戏本身及其文字、图片、语音的权利属于各自的权利人，仓库里没有游戏文件。`data` 里的英文原文只用来与游戏文字对应。
+代码使用 [MIT](LICENSE)，译文使用 [CC BY-SA 4.0](LICENSE-translations.md)，字体的 OFL 许可证在 `fonts` 目录。游戏本身及其文字、图片、语音的权利属于各自的权利人，仓库里没有游戏文件。`data` 里的英文原文只用来与游戏文字对应。
