@@ -91,15 +91,26 @@ def map_lines(rgb, hole):
     return w(fine(new[1][new[0]].astype(np.float32))) * min(1, g)
 
 
+# 左上角地图撕开的口子，含一圈焦边。原文 Thieves 的 s 和 Forest 的 F 就断在这里
+TEAR = [(88, 8), (88, 17), (90, 20), (90, 25), (91, 30), (93, 35), (95, 39), (97, 42), (101, 45), (109, 49), (121, 50), (119, 45), (116, 42), (113, 40), (110, 38), (109, 36), (105, 36),
+        (102, 35), (102, 33), (106, 31), (109, 29), (111, 26), (112, 22), (111, 17), (112, 8)]
+
+
 def old_names(rgb, dy):
-    """标题底下那张旧地图上还能认出来的字：森林和护符改中文，被标题字盖住一半的 Lobo 抹掉。"""
+    """标题底下那张旧地图上还能认出来的字改中文。盗贼森林跨在口子两边，笔画到纸边为止。"""
     out = rgb
-    for text, (x1, y1, x2, y2), px, cx, base in (('盗贼森林', (36, 18, 134, 44), 17, 92, 41), ('九命护符', (529, 432, 606, 466), 17, 568, 456)):
+    for words, (x1, y1, x2, y2), px, base in (((('盗贼', 76), ('森林', 120)), (36, 18, 134, 44), 16, 41), ((('九命护符', 568),), (529, 432, 606, 466), 17, 456)):
         b = (x1, y1 + dy, x2, y2 + dy)
+        torn = poly(rgb.shape[:2], [(x, y + dy) for x, y in TEAR]) > 0
         m = ink_mask(out, [b], '九命护符')
+        m[torn] = 0
         ink = np.percentile(out[m > 0], 10, axis=0)
-        out = lama.patch(out, hole_of(m, zone(m.shape, [b])))
-        if text: out = write(out, text, px, cx, base + dy, 2, 0, ink * .7, worn=text == '九命护符')
+        out = lama.patch(out, hole_of(m, zone(m.shape, [b])) * ~torn)
+        for text, cx in words:
+            c = ink * .7
+            if text == '森林': c = np.minimum(c, np.median(out[base + dy - px:base + dy, 108:128].reshape(-1, 3), axis=0) * .4)      # 这一角纸面是暗红的，墨要更深才看得清
+            out = write(out, text, px, cx, base + dy, 2 if len(words) == 1 else 1, 0, c, worn=text == '九命护符')
+        out = np.where(torn[..., None], rgb, out)
     return out
 
 

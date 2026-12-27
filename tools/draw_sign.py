@@ -34,8 +34,28 @@ for lv, d in ((7, 'ENDSIGN'), (8, 'STARTSIGN')):
         SIGNS[f'yard{lv}{k}'] = (lv, [[f'IMAGES/{d}/FRAME00{k}']], [box(100, 32, 156, 51), box(50, 52, 210, 95)], 7,
                                  [seg('老字号', 18, 49, 90, 168, bold=.2, track=4), seg('造船厂', 46, 91, 48, 212, track=8, bold=.8)], None, 'halo')
 for lv, a, b in ((5, 'WANTED1', 'WANTEDJACK2'), (6, 'WANTED1', 'WANTEDJACK')):
-    SIGNS[f'claw{lv}'] = (lv, [[f'IMAGES/WANTED/{a}']], [box(6, 1, 60, 14), box(10, 18, 56, 34)], 74, [seg('通缉', 12, 11, 8, 61, PIXEL, 0, 12), seg('猫爪', 16, 30, 8, 57, SERIF, 0, 8, 700)], None, None)
-    SIGNS[f'jack{lv}'] = (lv, [[f'IMAGES/WANTED/{b}']], [box(6, 1, 60, 14), box(6, 17, 58, 29)], 74, [seg('通缉', 12, 11, 8, 61, PIXEL, 0, 12), seg('三花杰克', 12, 27, 4, 57, PIXEL, 0)], None, None)
+    SIGNS[f'claw{lv}'] = (lv, [[f'IMAGES/WANTED/{a}']], [box(6, 1, 60, 14), box(10, 18, 56, 34)], 74, [seg('猫爪', 16, 30, 8, 57, SERIF, 0, 8, 700)], None, None)
+    SIGNS[f'jack{lv}'] = (lv, [[f'IMAGES/WANTED/{b}']], [box(6, 1, 60, 14), box(6, 17, 58, 29)], 74, [seg('三花杰克', 12, 27, 4, 57, PIXEL, 0)], None, None)
+
+
+# 海报上沿到木板缝只有 11 行，留出上下空隙后字高 8 行，没有这么小的字库，逐点描
+WANTED = [(15, 4, '''
+#..#######
+.#...#.#..
+...#######
+##.#..#..#
+.#.#######
+.#.#..#..#
+.#.#..#.##
+#.########'''), (40, 4, '''
+..#...####.
+.#....#..#.
+#.#.#######
+.#....#..#.
+#.#...####.
+......#..#.
+.##.#######
+#........#.''')]
 
 
 def load(sign):
@@ -101,9 +121,16 @@ def plate(sign, a, rgb, m, z):
     src = cv2.inpaint(rgb.astype(np.uint8), (~solid).astype(np.uint8), 2, cv2.INPAINT_TELEA).astype(np.float32) if (~solid).any() else rgb
     r = 3 if a.shape[1] < 70 else 7
     if r == 3: m = m | ((lum < 92) & (z > 0) & solid & (cv2.dilate(m, np.ones((3, 3), np.uint8)) > 0)).astype(np.uint8)     # 字边发虚的一圈
+    if r == 3:                               # 通缉两个字小，旧字的虚边遮不住，多清一圈
+        t = cv2.dilate(m, np.ones((3, 3), np.uint8)); t[13:] = 0
+        m = m | (t & (lum < 118) & solid).astype(np.uint8)
     hole = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
     if sign == 'port': hole |= z & (~solid).astype(np.uint8)            # 两块拼图之间有一列透明
     out = lama.inpaint(src, hole)
+    if r == 3:                               # 顶上一条木板里剩下的暗点都是旧字的边，用旁边的木色盖掉
+        spot = ((out @ np.array((.299, .587, .114), np.float32)) < 106).astype(np.uint8) & solid
+        spot[:2] = 0; spot[12:] = 0; spot[:, :12] = 0; spot[:, 60:] = 0
+        out = cv2.inpaint(out.clip(0, 255).astype(np.uint8), spot, 2, cv2.INPAINT_TELEA).astype(np.float32)
     out[~solid] = rgb[~solid]
     return out
 
@@ -121,6 +148,10 @@ def draw(sign):
     big = text_mask((W, H + 8), [dict(s, base=s['base'] + 8) for s in segs])[8 * SS:]      # 上面多留 8 行，免得字顶被截
     if warp: big = bend(big, warp)
     cov = (big > 127).reshape(H, SS, W, SS).mean((1, 3)).astype(np.float32)
+    if edge is None:
+        for x, y, g in WANTED:
+            for i, r in enumerate(g.split()):
+                for j, c in enumerate(r): cov[y + i, x + j] = c == '#'
     out = base.copy()
     d0 = cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5)
     old = (d0 > .5) & (d0 <= 1.5) & (a != 0)
