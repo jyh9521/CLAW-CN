@@ -852,12 +852,15 @@ static void slots_place(void)
             y = g_view.y + MulDiv(s->gy, g_view.h, g_view.gh) - s->cy;
         } else {
             x = g_view.x + (g_view.w - s->cx) / 2;
-            y = g_view.y + g_view.h - s->cy - g_view.h / 24;
+            y = g_view.y + g_view.h - s->cy - g_view.h / (strncmp(s->v->name, "BOOTY", 5) ? 8 : 24); /* 关卡里要让开底部的首领血条 */
         }
         if (x > g_view.x + g_view.w - m - s->cx) x = g_view.x + g_view.w - m - s->cx;
         if (x < g_view.x + m) x = g_view.x + m;
         if (y > g_view.y + g_view.h - m - s->cy) y = g_view.y + g_view.h - m - s->cy;
         if (y < g_view.y + m) y = g_view.y + m;
+        /* 左上角是分数和计时，右上角是血量、弹药和命数，角色在画面外时字幕会贴到那里，往下让开 */
+        if (s->who.p && y < g_view.y + g_view.h / 6 && (x < g_view.x + g_view.w / 7 || x + s->cx > g_view.x + g_view.w * 13 / 14))
+            y = g_view.y + g_view.h / 6;
         for (k = 0; k < 2; k++) for (j = 0; j < i; j++) { /* 上方没有空间时改放到下面 */
             Slot *q = &g_slot[order[j]];
             if (x < q->x + q->cx && q->x < x + s->cx && y < q->y + q->cy && q->y < y + s->cy)
@@ -1131,6 +1134,15 @@ static int __fastcall h_Play(void *self, void *edx, int vol, int b, int c, int d
     return r;
 }
 
+/* 藏宝图和结算画面的旁白走另一个播放函数，没有说话的角色，字幕放在画面底部 */
+static int (__fastcall *o_PlayUI)(void *, void *, int, int, int, int);
+static int __fastcall h_PlayUI(void *self, void *edx, int vol, int b, int c, int d)
+{
+    int r = o_PlayUI(self, edx, vol, b, c, d);
+    if (r) voice_play(voice_of(self), 0, 0, vol, EXE_VOLUME);
+    return r;
+}
+
 /* ---------- 对外接口 ---------- */
 static HMODULE g_self;
 
@@ -1189,6 +1201,7 @@ EXPORT int __cdecl clawcn_init(int flags)
     if (g_opt_voice && !(flags & 2)) {
         n += hook_exe(0x4FC6B4, "\x55\x8B\xEC\x8D\x45\x08", 6, h_Lookup, (void **)&o_Lookup);
         n += hook_exe(0x4B3DA0, "\x8B\x41\x10\x57\x8B\x50\x78", 7, h_Play, (void **)&o_Play);
+        n += hook_exe(0x4B3FA0, "\x57\x8B\xF9\x8B\x47\x10", 6, h_PlayUI, (void **)&o_PlayUI);
         n += hook_exe(0x4C8550, "\x83\xEC\x08\x55\x56", 5, h_Step, (void **)&o_Step);
     }
     logf_("ready: %d hooks, %d patterns, %d cues, %d voices", n, g_npat, g_ncue, g_nvoice);

@@ -10,7 +10,7 @@
 | `MessageBoxA`、`SetDlgItemTextA`、`SetWindowTextA`、`DialogBoxParamA`、`CreateDialogIndirectParamA`、`CreateWindowExA`、`SendMessageA` | 对话框、列表和窗口标题 |
 | `TranslateAcceleratorA` | CAFTA Addon 的菜单设为单独按 F1 时，关卡里不让 F1 触发游戏的帮助快捷键 |
 | `mciSendCommandA` | 过场影片的播放进度，用来显示字幕 |
-| `CLAW.exe` 的 `0x4FC6B4`、`0x4B3DA0` | 查找和播放语音，用来显示关卡内字幕 |
+| `CLAW.exe` 的 `0x4FC6B4`、`0x4B3DA0`、`0x4B3FA0` | 查找和播放语音，用来显示关卡内和过关画面的字幕 |
 | `CLAW.exe` 的 `0x4C8550` | 推进角色动画，用来判断是哪个角色在说话，并让字幕跟着角色移动 |
 | `CLAW.exe` 的 `0x4E5780`、`0x505129` | 游戏自己画的对话框：量尺寸和建字体 |
 
@@ -26,7 +26,7 @@
 
 CAFTA Addon 的界面用 `python tests/cafta_layout.py` 离线检查。它用游戏自带的 LuaJIT 运行插件的绘图代码，把菜单各页、确认框、大地图和首领血条画成图片，放在 `build/cafta/out`，并报告漏译和超出边框的文字。
 
-字幕画在游戏窗口上方的独立窗口里，最多同时显示 4 句。画面放大组件（cnc-ddraw）改写了 `CLAW.exe` 的导入表，游戏调用 `GetClientRect` 得到的是游戏自己的分辨率。模块直接调用得到的是窗口的实际大小，所以要从 `CLAW.exe` 的导入表里取这个函数；窗口的实际位置和大小从 `GetWindowInfo` 取。游戏窗口的类名是 `ClawClass`。说话的角色从播放语音的代码位置和当前正在推进动画的对象判断，坐标减去镜头位置再换算到屏幕上；找不到角色的语音显示在画面底部。整合版默认的无边框全屏可以显示，独占全屏下可能看不到。
+字幕画在游戏窗口上方的独立窗口里，最多同时显示 4 句。画面放大组件（cnc-ddraw）改写了 `CLAW.exe` 的导入表，游戏调用 `GetClientRect` 得到的是游戏自己的分辨率。模块直接调用得到的是窗口的实际大小，所以要从 `CLAW.exe` 的导入表里取这个函数；窗口的实际位置和大小从 `GetWindowInfo` 取。游戏窗口的类名是 `ClawClass`。说话的角色从播放语音的代码位置和当前正在推进动画的对象判断，坐标减去镜头位置再换算到屏幕上；找不到角色的语音显示在画面底部，关卡内的位置抬高到首领血条上方。会盖住顶部分数或血量的字幕往下移。整合版默认的无边框全屏可以显示，独占全屏下可能看不到。
 
 `build/dialog_test.exe` 检查游戏自己画的对话框，不启动游戏，也不显示窗口。它把 `CLAW.exe` 映射到测试进程，只初始化运行库，再调用游戏的绘图代码画出 7 个对话框，存成图片，并报告超过 640x480 或字号过大的对话框：
 
@@ -71,10 +71,10 @@ python tools/draw_map.py
 python tools/draw_title.py
 python tools/draw_sign.py
 python tools/check_images.py
-python tools/draw_installer.py 1.0.0 build/installer
-python tools/build_installer.py 1.0.0
+python tools/draw_installer.py 1.0.1 build/installer
+python tools/build_installer.py 1.0.1
 ```
 
-标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/build_bundle.py 1.0.0 <原版压缩包所在目录>` 组装整合包：核对四个原版压缩包的 SHA-256，依次解压整合版和三个插件，用安装程序的同一套代码装上汉化，再压缩并校验。
+标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/build_bundle.py 1.0.1 <原版压缩包所在目录>` 组装整合包：核对四个原版压缩包的 SHA-256，依次解压整合版和三个插件，用安装程序的同一套代码装上汉化，再压缩并校验。
 
 `python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。

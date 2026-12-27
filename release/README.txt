@@ -1,7 +1,7 @@
 ﻿《猫爪船长》简体中文汉化版
 Captain Claw（1997）
 
-版本：1.0.0
+版本：1.0.1
 简体中文汉化：伯翎飞云（blog.blfy.cc）
 项目地址：https://github.com/jyh9521/CLAW-CN
 
