@@ -3,11 +3,15 @@ from logo import *
 from screens import *
 import lama
 
-from draw_map import hole_of, ink_mask, write, zone
+from draw_map import LABELS, hole_of, ink_mask, tail, write, zone
 
-# 大标题里要去掉的 L、A、W；左边整只 C 连同鸟头、下面的花饰都保留
-CUT = [(243, 80), (560, 70), (560, 238), (505, 243), (420, 243), (300, 239), (225, 243), (225, 215), (243, 170)]
-SMALL = [(293, 0), (464, 0), (464, 84), (440, 87), (400, 88), (370, 90), (330, 94), (300, 100), (282, 101), (282, 60), (290, 46), (290, 22)]
+# 护符和它上面的一小段链子留下，挂在“猫”字下面；其余银字、花饰、链子全部去掉
+AMULET = [(100, 266), (121, 266), (121, 288), (139, 294), (151, 308), (152, 326), (143, 342), (127, 349), (110, 346), (99, 332), (96, 315), (101, 300), (112, 290), (104, 284)]
+
+
+# 花饰最细的几段带金边，按颜色认不出来，照走向描
+THIN = [[(541, 252), (546, 275), (545, 292), (538, 312), (520, 325), (498, 328)], [(296, 352), (304, 366), (320, 376), (345, 382), (370, 380), (390, 370), (404, 354)],
+        [(470, 102), (478, 94), (492, 88), (508, 88)], [(225, 345), (262, 342), (300, 320), (345, 296), (378, 280)], [(290, 350), (330, 333), (360, 320)]]
 
 
 def poly(shape, pts):
@@ -27,14 +31,35 @@ def blob(m, r):
 
 def title_mask(rgb, dy=0):
     m = metal(rgb, (70, 80 + dy, 552, 390 + dy))
-    cut = m & poly(m.shape, [(x, y + dy) for x, y in CUT])
-    keep = m & ~cut
-    s = np.zeros_like(cut)
+    for l in THIN: cv2.polylines(m, [np.array([(x, y + dy) for x, y in l], np.int32)], False, 1, 7)
+    s = np.zeros_like(m)
     for t in range(11):                      # 投影往右下拖得很长，要一起去掉，不然补出来会留下字影
-        s |= np.roll(np.roll(cut, round(t * 1.4), 0), round(t * 1.9), 1)
-    hole = cv2.morphologyEx(blob(s, 8) | blob(cut, 11), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8))
-    hole[:, :243] &= blob(cut, 7)[:, :243]
-    return (hole > 0) & (blob(keep, 2) == 0), keep
+        s |= np.roll(np.roll(m, round(t * 1.2), 0), round(t * 1.6), 1)
+    hole = blob(s, 7) | blob(m, 9)
+    r, g, b = (rgb[..., i] for i in range(3))
+    chain = ((r > 200) & (g > 130) & (b < 150)).astype(np.uint8) & poly(m.shape, [(118, 228 + dy), (170, 226 + dy), (172, 140 + dy), (262, 140 + dy), (262, 246 + dy), (118, 246 + dy)])
+    hole |= blob(chain & (cv2.blur(fine(rgb), (3, 3)) != 0), 3) & poly(m.shape, [(118, 226 + dy), (185, 226 + dy), (170, 150 + dy), (262, 148 + dy), (262, 172 + dy), (222, 246 + dy), (118, 246 + dy)])
+    for text, boxes, *_ in LABELS:           # 旧地图上露出来的英文地名和花饰线
+        if text in ('盗贼森林', '九命护符'): continue
+        for x1, y1, x2, y2 in boxes: hole[y1 + dy - 6:y2 + dy + 6, x1 - 8:x2 + 8] |= 2
+        hole |= blob(tail(text)[:480, :640], 3) * 2
+    keep = poly(m.shape, [(x, y + dy) for x, y in AMULET]) 
+    keep[:290 + dy] &= blob(m, 1)[:290 + dy] == 0           # 链子后面的旧字母不留；护符中间的银色宝石要留
+    n, lab, _, _ = cv2.connectedComponentsWithStats((hole == 0).astype(np.uint8), connectivity=4)      # 夹在花饰中间的碎片也一起补，免得深一块浅一块
+    for i in range(1, n):
+        if (lab == i).sum() < 1500: hole[lab == i] = 1
+    return (hole > 0) & (keep == 0), keep
+
+
+def even(plate, dy):
+    """L、A、W 上沿的投影把底图压出一条横的明暗分界，从分界往下慢慢过渡掉。"""
+    y = cv2.GaussianBlur((plate @ np.array((.299, .587, .114), np.float32)).astype(np.float32), (0, 0), 3)
+    up, down = np.median(y[96 + dy:107 + dy], axis=0), np.median(y[122 + dy:140 + dy], axis=0)
+    g = cv2.GaussianBlur(np.clip(cv2.blur(up / down, (1, 61)).reshape(1, -1), 1, 1.5), (0, 0), 14)
+    x = np.arange(plate.shape[1]); yy = np.arange(plate.shape[0])[:, None] - dy
+    side = np.interp(x, [235, 290, 470, 520], [0, 1, 1, 0])
+    fall = np.interp(yy, [108, 122, 215], [0, 1, 0])
+    return (plate * (1 + (g - 1) * side * fall)[..., None]).clip(0, 255)
 
 
 def fine(rgb):
@@ -69,12 +94,18 @@ def map_lines(rgb, hole):
 def old_names(rgb, dy):
     """标题底下那张旧地图上还能认出来的字：森林和护符改中文，被标题字盖住一半的 Lobo 抹掉。"""
     out = rgb
-    for text, (x1, y1, x2, y2), px, cx, base in (('盗贼森林', (50, 24, 134, 42), 17, 92, 41), ('九命护符', (529, 432, 606, 466), 17, 568, 456), ('', (114, 190, 146, 208), 0, 0, 0)):
+    for text, (x1, y1, x2, y2), px, cx, base in (('盗贼森林', (36, 18, 134, 44), 17, 92, 41), ('九命护符', (529, 432, 606, 466), 17, 568, 456)):
         b = (x1, y1 + dy, x2, y2 + dy)
         m = ink_mask(out, [b], '九命护符')
         ink = np.percentile(out[m > 0], 10, axis=0)
         out = lama.patch(out, hole_of(m, zone(m.shape, [b])))
-        if text: out = write(out, text, px, cx, base + dy, 2, 0, ink * .7, 'LXGWMarkerGothic-Regular.ttf')
+        if text: out = write(out, text, px, cx, base + dy, 2, 0, ink * .7, worn=text == '九命护符')
+    return out
+
+
+def cov_at(cov, x, y, shape=(480, 640)):
+    out = np.zeros(shape, np.float32)
+    out[y:y + cov.shape[0], x:x + cov.shape[1]] = cov
     return out
 
 
@@ -129,8 +160,8 @@ def main():
     rel = 'Assets/STATES/{}/SCREENS/TITLE.PCX'
     rgb = load(rel.format('ATTRACT'))[2]
     menu = load('Assets/STATES/MENU/SCREENS/MENU.PCX')[2]
-    cov, c = title((322, 130), [dict(text='猫爪船长', px=120, base=112, bold=.9, x=1, x2=435)], rgb, (70, 80, 552, 390), squeeze=.735)
-    scov, sc = title((170, 72), [dict(text='猫爪船长', px=65, base=62, bold=.5, x=1, x2=225)], menu, (195, 3, 460, 135), squeeze=.745, unit=11., bevel=1.4, depth=1.2, amp=.25)
+    cov, c = title((480, 180), [dict(text='猫爪船长', px=166, base=152, bold=1.2, x=1, x2=665)], rgb, (70, 80, 552, 390), squeeze=.72, unit=13., bevel=3.2)
+    scov, sc = title((264, 104), [dict(text='猫爪船长', px=92, base=86, bold=.7, x=1, x2=368)], menu, (195, 3, 460, 135), squeeze=.715, unit=10., bevel=1.9, depth=1.3, amp=.3)
     for s in ('ATTRACT', 'RACING'):
         rgb = load(rel.format(s))[2]
         dy = -2 if s == 'RACING' else 0
@@ -138,8 +169,10 @@ def main():
         plate = lama.inpaint(rgb, hole, 1)
         soft = cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 1.2) * (blob(keep, 1) == 0)
         plate = plate * np.exp(map_lines(rgb, hole) * soft)[..., None]
-        plate = old_names(plate, dy)
-        new = put(plate, cov, c, 246, 108 + dy, keep, (6, 6), 4.5)
+        plate = old_names(even(plate, dy), dy)
+        new = put(plate, cov, c, 74, 118 + dy, np.zeros_like(keep), (7, 7), 5)
+        k = keep[..., None] * (cov_at(cov, 74, 118 + dy) < .05)[..., None]
+        new = np.where(k > 0, plate, new)                          # 护符在投影上面，链子收进字底下
         spread(s, 'TITLE', new, VIEWS if s == 'ATTRACT' else VIEWS[:1])
     for v in VIEWS[1:]:                      # 宽屏的 RACING 标题与 ATTRACT 是同一张
         a = f'Assets/STATES/RACING/{v}/TITLE.PCX'; b = f'Assets/STATES/ATTRACT/{v}/TITLE.PCX'
@@ -149,17 +182,14 @@ def main():
 
     _, _, credits = load('Assets/STATES/CREDITS/SCREENS/CREDITS.PCX')
     def small(rgb, dx, dy):
-        """小标题：去掉 LAW，C 改成弧形花饰。"""
-        m = metal(rgb, (195 + dx, 3 + dy, 460 + dx, 135 + dy))
-        cut = poly(m.shape, [(x + dx, y + dy) for x, y in SMALL])
-        keep = m & ~cut
-        s = np.zeros_like(m)
-        for t in range(9): s |= np.roll(np.roll(m & cut, t, 0), t, 1)            # 连同拖在右下的投影
-        gone = cv2.morphologyEx(blob(s, 5), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
-        soft = cv2.GaussianBlur(gone.astype(np.float32), (0, 0), 2)
-        soft = np.where(blob(keep, 2) > 0, 0, np.maximum(soft, blob(m & cut, 5)) * cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1))[..., None]
+        """小标题：整个 CLAW 和花饰都去掉，换回无字底图。"""
+        gone = np.zeros(rgb.shape[:2], np.float32)
+        gone[:142 + dy, 176 + dx:480 + dx] = 1                    # 无字底图与这里的底图是同一张
+        d = np.abs(rgb - credits).max(2) * gone
+        gone = blob(d > 6, 4).astype(np.float32)
+        soft = cv2.GaussianBlur(gone, (0, 0), 1.5)[..., None]
         out = rgb * (1 - soft) + credits * soft
-        return put(out, scov, sc, 290 + dx, 18 + dy, keep, (4, 4), 2.4), soft
+        return put(out, scov, sc, 188 + dx, 14 + dy, np.zeros(rgb.shape[:2], np.uint8), (4, 4), 2.6), soft
     spread('MENU', 'MENU', small(menu, 0, 0)[0])
 
     a, pal, helpi = load('Assets/STATES/HELP/SCREENS/HELP.PCX')

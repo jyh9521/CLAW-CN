@@ -26,16 +26,16 @@ SIGNS = {
     'port': (5, [['IMAGES/PORT1/001', 'IMAGES/PORT2/001']], [ARCH], 120, [seg('港口', 48, 0, 20, 130, 'NotoSansSC-VF.ttf', .5, 6)], 'arch', 'flat'),
     'town': (5, [['TILES/FRONT/162', 'TILES/FRONT/163', 'TILES/FRONT/164'], ['TILES/FRONT/165', 'TILES/FRONT/166', 'TILES/FRONT/167']], [TOWN], 40, [seg('小镇', 42, 0, 48, 137, track=2, bold=.6)], 'slope', 'gain'),
     'magistrate': (6, [['IMAGES/ENDSIGN/001']], [box(14, 40, 242, 97)], 46, [seg('治安官总部', 42, 84, 14, 242, track=4)], None, 'rim'),
-    'seafood': (7, [['IMAGES/SIGN1/001']], [box(8, 8, 80, 66)], 9, [seg('海鲜', 42, 55, 3, 89, BRUSH, .9)], None, 'halo'),
-    'bait': (7, [['IMAGES/SIGN2/001']], [box(9, 12, 150, 64)], 9, [seg('鲍勃鱼饵', 38, 52, 8, 152, BRUSH, .9)], None, 'halo'),
+    'seafood': (7, [['IMAGES/SIGN1/001']], [box(8, 8, 80, 66)], 9, [seg('海鲜', 42, 54, 2, 90, HAND, 0, 1)], None, 'halo'),
+    'bait': (7, [['IMAGES/SIGN2/001']], [box(9, 12, 150, 64)], 9, [seg('鲍勃鱼饵', 36, 51, 8, 152, HAND, 0, 0)], None, 'halo'),
 }
 for lv, d in ((7, 'ENDSIGN'), (8, 'STARTSIGN')):
     for k in (1, 2, 3):
         SIGNS[f'yard{lv}{k}'] = (lv, [[f'IMAGES/{d}/FRAME00{k}']], [box(100, 32, 156, 51), box(50, 52, 210, 95)], 7,
                                  [seg('老字号', 18, 49, 90, 168, bold=.2, track=4), seg('造船厂', 46, 91, 48, 212, track=8, bold=.8)], None, 'halo')
 for lv, a, b in ((5, 'WANTED1', 'WANTEDJACK2'), (6, 'WANTED1', 'WANTEDJACK')):
-    SIGNS[f'claw{lv}'] = (lv, [[f'IMAGES/WANTED/{a}']], [box(6, 1, 60, 14), box(10, 18, 56, 34)], 74, [seg('通缉', 12, 13, 6, 59, PIXEL, 0, 12), seg('猫爪', 19, 34, 8, 57, SERIF, 0, 5, 700)], None, None)
-    SIGNS[f'jack{lv}'] = (lv, [[f'IMAGES/WANTED/{b}']], [box(6, 1, 60, 14), box(6, 17, 58, 29)], 74, [seg('通缉', 12, 13, 6, 59, PIXEL, 0, 12), seg('三花杰克', 12, 27, 4, 57, PIXEL, 0)], None, None)
+    SIGNS[f'claw{lv}'] = (lv, [[f'IMAGES/WANTED/{a}']], [box(6, 1, 60, 14), box(10, 18, 56, 34)], 74, [seg('通缉', 12, 11, 8, 61, PIXEL, 0, 12), seg('猫爪', 16, 30, 8, 57, SERIF, 0, 8, 700)], None, None)
+    SIGNS[f'jack{lv}'] = (lv, [[f'IMAGES/WANTED/{b}']], [box(6, 1, 60, 14), box(6, 17, 58, 29)], 74, [seg('通缉', 12, 11, 8, 61, PIXEL, 0, 12), seg('三花杰克', 12, 27, 4, 57, PIXEL, 0)], None, None)
 
 
 def load(sign):
@@ -118,7 +118,7 @@ def draw(sign):
     segs = [dict(s) for s in segs]
     if warp:
         for s in segs: s['base'] = int(H / 2 + s['px'] * .38)
-    big = text_mask((W, H), segs)
+    big = text_mask((W, H + 8), [dict(s, base=s['base'] + 8) for s in segs])[8 * SS:]      # 上面多留 8 行，免得字顶被截
     if warp: big = bend(big, warp)
     cov = (big > 127).reshape(H, SS, W, SS).mean((1, 3)).astype(np.float32)
     out = base.copy()
@@ -140,7 +140,7 @@ def draw(sign):
         tone = rgb[rings[1]]; tone = tone[lum(tone) >= np.percentile(lum(tone), 70)].mean(0)
         big_d = cv2.distanceTransform((big <= 127).astype(np.uint8), cv2.DIST_L2, 5) / SS
         dist = big_d.reshape(H, SS, W, SS).mean((1, 3))
-        w = np.interp(dist, [0, .6, 1.4, 2.2, 3.2], [0, .75, .75, .4, 0]).astype(np.float32)[..., None] * (cov[..., None] < .5)
+        w = np.interp(dist, [0, .6, 1.4, 2.2, 3.2], [0, 1, .9, .45, 0] if sign in ('seafood', 'bait') else [0, .75, .75, .4, 0]).astype(np.float32)[..., None] * (cov[..., None] < .5)
         out = out * (1 - w) + np.maximum(out, tone) * w
     elif edge:
         big_d = cv2.distanceTransform((big <= 127).astype(np.uint8), cv2.DIST_L2, 5) / SS
