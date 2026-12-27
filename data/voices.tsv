@@ -121,7 +121,7 @@ LEVEL10/PEGLEG/00410005	Eat lead, will ya?	吃枪子吧！
 LEVEL10/PEGLEG/00410009	I'm too old for this.	我年纪大了，干不动了。
 LEVEL10/PEGLEG/00410011	Now you're gonna get it!	这下有你好看的！
 LEVEL10/PEGLEG/00410015	Ugh! Put me down!	呃！放我下来！
-LEVEL10/PEGLEG/00410016	But, dude, I've only got one leg!	老兄，我可只有一条腿！
+LEVEL10/PEGLEG/00410016	Put me down, I've only got one leg!	放我下来，我可只有一条腿！
 LEVEL10/PEGLEG/00410017	Put me down!	放我下来！
 LEVEL10/STAGING/CLAW	Prepare for a watery grave, Marrow!	准备葬身大海吧，马罗！
 LEVEL10/TRIGGER/1013	I'm getting close, I can feel it!	快到了，我感觉得到！
@@ -204,7 +204,7 @@ LEVEL13/REDTAILPIRATE/00490022	Take that!	吃我这招！
 LEVEL13/REDTAILPIRATE/00490028	You're not so tough.	你也没多厉害嘛。
 LEVEL13/STAGING/CLAW	Hand over the gems, Red Tail.	把宝石交出来，红尾。
 LEVEL13/STAGING/ENEMY	I had a feeling that you would catch up to me.	我就觉得你会追上来。
-LEVEL13/TRIGGER/1019	Grr, I can smell your red tail.	呜，我能闻到你那条红尾巴。
+LEVEL13/TRIGGER/1019	Grr, I can smell you, Red Tail.	呜，红尾，我闻到你的气味了。
 LEVEL13/TRIGGER/1047	I know Red Tail has some gems!	我知道红尾手里有几颗宝石！
 LEVEL13/DEFEAT	Defeat Red Tail!	击败红尾！
 LEVEL14/OMAR/00520008	I am constant as the northern star.	我坚定如北极星。
@@ -250,7 +250,7 @@ LEVEL3/ROBBERTHIEF/00360009	Hmm.	嗯。
 LEVEL3/ROBBERTHIEF/00360010	Hmm.	嗯。
 LEVEL4/KATHERINE/00470003	Aha!	啊哈！
 LEVEL8/GABRIEL/00400002	Aha!	啊哈！
-LEVEL8/GABRIEL/00400009	I have endured only to desist.	我苦撑到现在，终究还是到头了。
+LEVEL8/GABRIEL/00400009	I have endured, only to be deceased.	我苦撑到现在，终究难逃一死。
 LEVEL8/GABRIEL/00400014	Ha ha!	哈哈！
 LEVEL8/GABRIEL/00400015	Ha ha ha ha ha!	哈哈哈哈哈！
 LEVEL10/MARROW/00430008	Ha ha ha!	哈哈哈！
@@ -259,4 +259,4 @@ LEVEL10/PEGLEG/00410010	La la la! Oh, laddie boy.	啦啦啦！哦，小伙子。
 LEVEL11/MERCAT/00440006	Ha ha ha ha, hey!	哈哈哈哈，嘿！
 LEVEL11/SIREN/00460010	Ha ha ha ha ha!	哈哈哈哈哈！
 LEVEL13/REDTAIL/01040002	Ha ha ha ha ha!	哈哈哈哈哈！
-LEVEL14/STAGING/ENEMY	It's you, Claw!	是你，猫爪！
+LEVEL14/STAGING/ENEMY	Et tu, Claw?	还有你吗，猫爪？

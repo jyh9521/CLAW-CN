@@ -71,8 +71,10 @@ python tools/draw_map.py
 python tools/draw_title.py
 python tools/draw_sign.py
 python tools/check_images.py
-python tools/draw_installer.py 0.9.6 build/installer
-python tools/build_installer.py 0.9.6
+python tools/draw_installer.py 1.0.0 build/installer
+python tools/build_installer.py 1.0.0
 ```
 
-标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。
+标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/build_bundle.py 1.0.0 <原版压缩包所在目录>` 组装整合包：核对四个原版压缩包的 SHA-256，依次解压整合版和三个插件，用安装程序的同一套代码装上汉化，再压缩并校验。
+
+`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。
