@@ -12,7 +12,6 @@
 #include <intrin.h>
 #include <mmsystem.h>
 #include <digitalv.h>
-#include <commctrl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -593,17 +592,12 @@ static const WORD *copy_sz(Buf *b, const WORD *s, int translate)
     { size_t n = wcslen((LPCWCH)s) + 1; put(b, s, n * 2); return s + n; }
 }
 
-/* 模板里各控件的位置，单位是对话框单位；第 0 项是对话框自己 */
-typedef struct { short x, y, w, h; WORD id; } Place;
-typedef struct { DLGPROC fn; LPARAM lp; int n; Place at[64]; } Layout;
-
-static void *tr_template(const void *src, Layout *lay)
+static void *tr_template(const void *src)
 {
     const WORD *s = (const WORD *)src; Buf b = {0};
     int ex = s[0] == 1 && s[1] == 0xFFFF, cnt, i;
     DWORD style = ex ? *(DWORD *)(s + 6) : *(DWORD *)s;
     const wchar_t *face = L"Microsoft YaHei UI";
-    memcpy(&lay->at[0], s + (ex ? 9 : 5), 8); lay->n = 1;
     if (ex) { cnt = s[8]; put(&b, s, 26); s += 13; }
     else { cnt = s[4]; put(&b, s, 18); s += 9; }
     s = copy_sz(&b, s, 0);
@@ -620,7 +614,6 @@ static void *tr_template(const void *src, Layout *lay)
         WORD cls, extra;
         if (off & 3) s = (const WORD *)((BYTE *)src + ((off + 3) & ~3u));
         align4(&b);
-        if (lay->n < 64) { memcpy(&lay->at[lay->n], s + (ex ? 6 : 4), 8); lay->at[lay->n++].id = s[ex ? 10 : 8]; }
         put(&b, s, ex ? 24 : 18); s += ex ? 12 : 9;
         cls = s[0] == 0xFFFF ? s[1] : 0;
         s = copy_sz(&b, s, 0);
@@ -632,93 +625,32 @@ static void *tr_template(const void *src, Layout *lay)
     return b.p;
 }
 
-static HWND main_window(void);
-/* 对话框按字号换算尺寸，屏幕缩放比例大于 100% 时会跟着放大。可是游戏把对话框画进自己 480 行左右的画面里，
-   放大后就超出画面。游戏窗口已经打开时，改回原来的换算（每单位 6x13 像素的四分之一和八分之一）和 12 像素字 */
-#define DX(v) MulDiv(v, 6, 4)
-#define DY(v) MulDiv(v, 13, 8)
-/* 系统画的复选框和单选框会随屏幕缩放变大，超出控件。这里按原来的 13 像素自己画 */
-static LRESULT CALLBACK box_proc(HWND w, UINT m, WPARAM a, LPARAM b, UINT_PTR id, DWORD_PTR ref)
+/* 游戏里有两类对话框。联机和选自制关卡用的是真正的窗口，按系统的缩放比例显示。
+   其余的（操作设置、玩家资料、提示等）由游戏自己画进 480 行左右的画面：先建一个不显示的对话框量出尺寸，
+   再按比例算出各控件的位置。系统量出的尺寸和字号都会随屏幕缩放比例放大，画出来就超出画面。
+   所以量尺寸和建字体时都按 100% 缩放计算：每个对话框单位宽 6/4 像素，高 13/8 像素 */
+static int g_measure;
+static int at_100(int v)
 {
-    LRESULT r;
-    if (m == WM_PAINT) {
-        PAINTSTRUCT ps; RECT c, k; HBRUSH br; HGDIOBJ of; wchar_t t[128];
-        HDC dc = BeginPaint(w, &ps); LRESULT st = SendMessageW(w, BM_GETSTATE, 0, 0), ck = SendMessageW(w, BM_GETCHECK, 0, 0);
-        int type = GetWindowLongW(w, GWL_STYLE) & 15, radio = type == BS_RADIOBUTTON || type == BS_AUTORADIOBUTTON;
-        GetClientRect(w, &c);
-        of = SelectObject(dc, (HGDIOBJ)SendMessageW(w, WM_GETFONT, 0, 0));
-        br = (HBRUSH)SendMessageW(GetParent(w), WM_CTLCOLORSTATIC, (WPARAM)dc, (LPARAM)w);
-        if (br) FillRect(dc, &c, br);
-        SetRect(&k, 0, (c.bottom - 13) / 2, 13, (c.bottom - 13) / 2 + 13);
-        DrawFrameControl(dc, &k, DFC_BUTTON, (radio ? DFCS_BUTTONRADIO : DFCS_BUTTONCHECK) | (ck ? DFCS_CHECKED : 0)
-            | (st & BST_PUSHED ? DFCS_PUSHED : 0) | (IsWindowEnabled(w) ? 0 : DFCS_INACTIVE));
-        GetWindowTextW(w, t, 128); c.left = 17;
-        SetBkMode(dc, TRANSPARENT);
-        if (!IsWindowEnabled(w)) SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
-        DrawTextW(dc, t, -1, &c, DT_SINGLELINE | DT_VCENTER);
-        if (st & BST_FOCUS) { k = c; DrawTextW(dc, t, -1, &k, DT_SINGLELINE | DT_CALCRECT); k.left--; k.right++; k.top = 0; k.bottom = c.bottom; DrawFocusRect(dc, &k); }
-        SelectObject(dc, of); EndPaint(w, &ps);
-        return 0;
-    }
-    r = DefSubclassProc(w, m, a, b);
-    if (m == BM_SETCHECK || m == BM_SETSTATE || m == WM_SETFOCUS || m == WM_KILLFOCUS || m == WM_ENABLE || m == WM_SETTEXT || m == WM_LBUTTONDOWN || m == WM_LBUTTONUP)
-        RedrawWindow(w, 0, 0, RDW_INVALIDATE | RDW_UPDATENOW);
-    else if (m == WM_NCDESTROY) RemoveWindowSubclass(w, box_proc, id);
+    HDC s = GetDC(0); int dpi = GetDeviceCaps(s, LOGPIXELSY);
+    ReleaseDC(0, s);
+    return dpi > 96 ? MulDiv(v, 96, dpi) : v;
+}
+
+static int (__fastcall *o_Measure)(void *, void *, const void *);
+static int __fastcall h_Measure(void *self, void *edx, const void *tpl)
+{
+    NONCLIENTMETRICSA *m = (NONCLIENTMETRICSA *)((BYTE *)self + 0x124); int r;
+    g_measure++; r = o_Measure(self, edx, tpl); g_measure--;
+    /* 下拉框箭头和滚动条的宽度取自系统设置，也会放大。同一个对象可能量几次，只换算一次 */
+    if (m->iScrollWidth == GetSystemMetrics(SM_CXVSCROLL)) { m->iScrollWidth = at_100(m->iScrollWidth); m->iScrollHeight = at_100(m->iScrollHeight); }
     return r;
 }
 
-/* 单行标签放不下译文时，往两边的空白处放宽：右边最多 3 像素，其余往左；左对齐的只往右 */
-static int label_extra(HWND c, HFONT f, int width)
+static int (__fastcall *o_PointFont)(void *, void *, int, LPCSTR, void *);
+static int __fastcall h_PointFont(void *self, void *edx, int pt10, LPCSTR face, void *dc)
 {
-    wchar_t t[128]; char cls[16]; HDC dc; HGDIOBJ o; RECT q = {0};
-    if (!GetClassNameA(c, cls, sizeof cls) || _stricmp(cls, "Static") || (GetWindowLongW(c, GWL_STYLE) & 15) > SS_RIGHT || !GetWindowTextW(c, t, 128)) return 0;
-    dc = GetDC(c); o = SelectObject(dc, f);
-    DrawTextW(dc, t, -1, &q, DT_SINGLELINE | DT_CALCRECT);
-    SelectObject(dc, o); ReleaseDC(c, dc);
-    return q.right > width && q.right <= width + 20 ? q.right - width : 0;
-}
-
-static void fit_dialog(HWND w, const Layout *lay)
-{
-    static HFONT font; HWND m = main_window(), c; RECT r = {0}, g; POINT o = {0, 0}; char cls[32]; int i;
-    if (!m || m == w || !GetClassNameA(m, cls, sizeof cls) || strcmp(cls, "Claw") || !IsWindowVisible(m)) return;
-    if (!font) {
-        LOGFONTW lf = {0};
-        lf.lfHeight = -12; lf.lfCharSet = DEFAULT_CHARSET; lf.lfQuality = NONANTIALIASED_QUALITY; wcscpy(lf.lfFaceName, g_facePixel);
-        font = p_CreateFontIndirectW(&lf);
-    }
-    SendMessageW(w, WM_SETFONT, (WPARAM)font, 0);
-    for (i = 1, c = GetWindow(w, GW_CHILD); c && i < lay->n; i++, c = GetWindow(c, GW_HWNDNEXT)) {
-        const Place *p = &lay->at[i];
-        if ((WORD)GetDlgCtrlID(c) != p->id) { logf_("dialog item %d: id %d, expected %d", i, GetDlgCtrlID(c), p->id); break; }
-        SendMessageW(c, WM_SETFONT, (WPARAM)font, 0);
-        {
-            int x = DX(p->x), cx = DX(p->w), k = p->h <= 10 ? label_extra(c, font, cx) : 0, st = GetWindowLongW(c, GWL_STYLE) & 15;
-            if (k && st == SS_RIGHT) x -= k > 3 ? k - 3 : 0;
-            else if (k && st == SS_CENTER) x -= k / 2;
-            MoveWindow(c, x, DY(p->y), cx + k, DY(p->h), FALSE);
-            if (GetClassNameA(c, cls, sizeof cls) && !_stricmp(cls, "Button") && st >= BS_CHECKBOX && st <= BS_AUTORADIOBUTTON && st != BS_GROUPBOX && st != BS_USERBUTTON)
-                SetWindowSubclass(c, box_proc, 1, 0);
-        }
-    }
-    r.right = DX(lay->at[0].w); r.bottom = DY(lay->at[0].h);
-    AdjustWindowRectEx(&r, GetWindowLongW(w, GWL_STYLE), FALSE, GetWindowLongW(w, GWL_EXSTYLE));
-    r.right -= r.left; r.bottom -= r.top;
-    GetClientRect(m, &g); ClientToScreen(m, &o);
-    MoveWindow(w, o.x + (g.right - r.right) / 2, o.y + (g.bottom - r.bottom) / 2, r.right, r.bottom, FALSE);
-}
-
-/* 只经手 WM_INITDIALOG：先排好版，再把窗口过程换回游戏自己的 */
-static Layout *g_lay;
-static INT_PTR CALLBACK dlg_proc(HWND w, UINT m, WPARAM a, LPARAM b)
-{
-    if (m == WM_INITDIALOG) {
-        Layout *lay = (Layout *)b;
-        SetWindowLongW(w, DWL_DLGPROC, (LONG)lay->fn);
-        fit_dialog(w, lay);
-        return lay->fn ? lay->fn(w, m, a, lay->lp) : TRUE;
-    }
-    return g_lay && g_lay->fn ? g_lay->fn(w, m, a, b) : FALSE;
+    return o_PointFont(self, edx, at_100(pt10), face, dc);
 }
 
 static INT_PTR WINAPI h_DialogBoxParamA(HINSTANCE hi, LPCSTR name, HWND w, DLGPROC fn, LPARAM lp)
@@ -726,26 +658,28 @@ static INT_PTR WINAPI h_DialogBoxParamA(HINSTANCE hi, LPCSTR name, HWND w, DLGPR
     HRSRC r = FindResourceA(hi, name, (LPCSTR)RT_DIALOG);
     HGLOBAL g = r ? LoadResource(hi, r) : 0;
     const void *t = g ? LockResource(g) : 0;
-    void *c; INT_PTR ret; Layout lay = {fn, lp};
+    void *c; INT_PTR ret;
     if (!t) return o_DialogBoxParamA(hi, name, w, fn, lp);
-    c = tr_template(t, &lay);
+    c = tr_template(t);
     /* 用 W 版创建，控件才能保存系统代码页之外的汉字 */
-    g_lay = &lay;
-    ret = DialogBoxIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, dlg_proc, (LPARAM)&lay);
-    if (g_lay == &lay) g_lay = 0;
+    ret = DialogBoxIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, fn, lp);
     free(c);
     return ret;
 }
 
 static HWND WINAPI h_CreateDialogIndirectParamA(HINSTANCE hi, LPCDLGTEMPLATEA t, HWND w, DLGPROC fn, LPARAM lp)
 {
-    void *c; HWND r; Layout lay = {fn, lp};
+    void *c; HWND r;
     if (!t) return o_CreateDialogIndirectParamA(hi, t, w, fn, lp);
-    c = tr_template(t, &lay);
-    g_lay = &lay;
-    r = CreateDialogIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, dlg_proc, (LPARAM)&lay);
-    if (g_lay == &lay) g_lay = 0;
+    c = tr_template(t);
+    r = CreateDialogIndirectParamW(hi, (LPCDLGTEMPLATEW)c, w, fn, lp);
     free(c);
+    if (r && g_measure) {
+        const WORD *s = (const WORD *)t; const short *z = (const short *)s + (s[0] == 1 && s[1] == 0xFFFF ? 11 : 7);
+        RECT q = {0, 0, MulDiv(z[0], 6, 4), MulDiv(z[1], 13, 8)};
+        AdjustWindowRectEx(&q, GetWindowLongW(r, GWL_STYLE), FALSE, GetWindowLongW(r, GWL_EXSTYLE));
+        SetWindowPos(r, 0, 0, 0, q.right - q.left, q.bottom - q.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
     return r;
 }
 
@@ -760,11 +694,23 @@ static MCIDEVICEID g_dev; static int g_clip = -1, g_frames, g_shown = -1;
 static DWORD g_ov_thread, g_ov_time; static int g_say_level;
 static BYTE *(*p_claw)(void); static int (*p_camera)(int *, int *);
 
+/* 游戏的主窗口。插件脚本会把它的句柄交过来，在那之前按类名找。CLAW.exe 用 "%sClass" 拼出类名 */
+static HWND g_game;
+static HWND game_window(void)
+{
+    HWND w = 0; DWORD pid = 0;
+    if (g_game && IsWindow(g_game)) return g_game;
+    while ((w = FindWindowExA(0, w, "ClawClass", 0)) != 0) {
+        GetWindowThreadProcessId(w, &pid);
+        if (pid == GetCurrentProcessId()) return g_game = w;
+    }
+    return 0;
+}
+
 static HWND main_window(void)
 {
-    HWND w = FindWindowA("Claw", 0); DWORD pid = 0;
-    if (w) GetWindowThreadProcessId(w, &pid);
-    if (pid == GetCurrentProcessId()) return w;
+    HWND w = game_window(); DWORD pid = 0;
+    if (w) return w;
     w = GetForegroundWindow();
     if (w) { GetWindowThreadProcessId(w, &pid); if (pid == GetCurrentProcessId()) return GetAncestor(w, GA_ROOT); }
     w = GetActiveWindow();
@@ -813,12 +759,28 @@ static HBITMAP render(const wchar_t *text, int maxw, int px, int *w, int *h, DWO
     return bm;
 }
 
-/* 画面放大组件会让 GetClientRect 报告游戏自己的分辨率，窗口的实际大小要从 GetWindowInfo 取 */
+/* 画面放大组件改写了游戏的导入表，游戏调用的函数与本模块直接调用的可能不同。这里取游戏正在用的那个 */
+static void *game_import(const char *name, void *other)
+{
+    BYTE *b = (BYTE *)GetModuleHandleA(0); IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
+    DWORD at = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress;
+    IMAGE_IMPORT_DESCRIPTOR *d = (IMAGE_IMPORT_DESCRIPTOR *)(b + at);
+    for (; at && d->Name; d++) {
+        DWORD *n = (DWORD *)(b + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk)), *f = (DWORD *)(b + d->FirstThunk);
+        if (_stricmp((char *)b + d->Name, "user32.dll")) continue;
+        for (; *n; n++, f++) if (!(*n & 0x80000000) && !strcmp((char *)b + *n + 2, name)) return (void *)*f;
+    }
+    return other;
+}
+
+/* 游戏调用 GetClientRect 得到的是游戏自己的分辨率，窗口的实际大小要从 GetWindowInfo 取 */
 static int get_view(View *v)
 {
     WINDOWINFO wi; RECT c; int W, H;
+    static BOOL (WINAPI *client)(HWND, LPRECT);
+    if (!client) client = (BOOL (WINAPI *)(HWND, LPRECT))game_import("GetClientRect", (void *)GetClientRect);
     wi.cbSize = sizeof wi;
-    if (!g_owner || !GetWindowInfo(g_owner, &wi) || !GetClientRect(g_owner, &c)) return 0;
+    if (!g_owner || !GetWindowInfo(g_owner, &wi) || !client(g_owner, &c)) return 0;
     W = wi.rcClient.right - wi.rcClient.left; H = wi.rcClient.bottom - wi.rcClient.top;
     if (W < 64 || H < 64 || c.right < 64 || c.bottom < 64) return 0;
     v->gw = c.right; v->gh = c.bottom;
@@ -1216,6 +1178,10 @@ EXPORT int __cdecl clawcn_init(int flags)
     n += hook("winmm.dll", "mciSendCommandA", h_mciSendCommandA, (void **)&o_mciSendCommandA);
     n += hook("user32.dll", "CreateWindowExA", h_CreateWindowExA, (void **)&o_CreateWindowExA);
     n += hook("user32.dll", "SendMessageA", h_SendMessageA, (void **)&o_SendMessageA);
+    if (!(flags & 2)) {
+        n += hook_exe(0x4E5780, "\x55\x8B\xEC\x83\xE4\xF8", 6, h_Measure, (void **)&o_Measure);
+        n += hook_exe(0x505129, "\x55\x8B\xEC\x83\xEC\x3C", 6, h_PointFont, (void **)&o_PointFont);
+    }
     p_level = exe_level; p_claw = exe_claw; p_camera = exe_camera;
     if (g_opt_voice && !(flags & 2)) {
         n += hook_exe(0x4FC6B4, "\x55\x8B\xEC\x8D\x45\x08", 6, h_Lookup, (void **)&o_Lookup);
@@ -1231,6 +1197,7 @@ EXPORT void __cdecl clawcn_title(HWND w)
 {
     const wchar_t *t;
     ENTER; t = tr("Claw", 4);
+    if (IsWindow(w)) g_game = w;
     if (t && IsWindow(w)) DefWindowProcW(w, WM_SETTEXT, 0, (LPARAM)t);
     LEAVE;
 }

@@ -42,7 +42,7 @@ static BOOL CALLBACK fits(HWND w, LPARAM lp)
 }
 static INT_PTR CALLBACK dlg(HWND w, UINT m, WPARAM a, LPARAM b)
 {
-    if (m == WM_INITDIALOG) { RECT q; GetWindowRect(w, &q); printf("   size=%ldx%ld%s\n", q.right - q.left, q.bottom - q.top, q.bottom - q.top > 486 ? " TOO TALL" : ""); SetWindowPos(w, 0, -4000, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE); SetTimer(w, 1, 60, 0); return FALSE; }
+    if (m == WM_INITDIALOG) { RECT q; GetWindowRect(w, &q); printf("   size=%ldx%ld\n", q.right - q.left, q.bottom - q.top); SetWindowPos(w, 0, -4000, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE); SetTimer(w, 1, 60, 0); return FALSE; }
     if (m == WM_TIMER) {
         RECT r; HDC s, d; HBITMAP bm; char p[300]; wchar_t t[200]; char u[600];
         KillTimer(w, 1); GetWindowRect(w, &r);
@@ -78,12 +78,13 @@ static void grab(HWND w, const char *name)
     sprintf(p, "%s\\%s.bmp", g_out, name); save_bmp(p, bm, r.right - r.left, r.bottom - r.top);
     DeleteDC(d); DeleteObject(bm); ReleaseDC(0, s);
 }
-/* 模拟画面放大组件：主窗口的 GetClientRect 报告游戏分辨率。只改 clawcn.dll 自己的导入表 */
+/* 模拟画面放大组件：主窗口的 GetClientRect 报告游戏分辨率。与真实的组件一样改程序的导入表 */
 static HWND g_main; static int g_gw, g_gh;
+static BOOL (WINAPI *real_client)(HWND, LPRECT);
 static BOOL WINAPI fake_client(HWND w, LPRECT r)
 {
     if (w == g_main && g_gw) { SetRect(r, 0, 0, g_gw, g_gh); return TRUE; }
-    return GetClientRect(w, r);
+    return real_client(w, r);
 }
 static void fake_import(HMODULE h, const char *name, void *repl)
 {
@@ -100,9 +101,9 @@ static void fake_import(HMODULE h, const char *name, void *repl)
 static HWND game_window(HMODULE h, int w, int ht, int gw, int gh)
 {
     static int reg; WNDCLASSA wc = {0};
-    if (!reg) { reg = 1; wc.lpfnWndProc = DefWindowProcA; wc.lpszClassName = "Claw"; wc.hInstance = GetModuleHandleA(0); RegisterClassA(&wc); fake_import(h, "GetClientRect", fake_client); }
+    if (!reg) { reg = 1; real_client = (void *)GetProcAddress(GetModuleHandleA("user32.dll"), "GetClientRect"); wc.lpfnWndProc = DefWindowProcA; wc.lpszClassName = "ClawClass"; wc.hInstance = GetModuleHandleA(0); RegisterClassA(&wc); fake_import(GetModuleHandleA(0), "GetClientRect", fake_client); }
     if (g_main) DestroyWindow(g_main);
-    g_main = CreateWindowExA(WS_EX_TOOLWINDOW, "Claw", "t", WS_POPUP, -9000, 0, w, ht, 0, 0, GetModuleHandleA(0), 0);
+    g_main = CreateWindowExA(WS_EX_TOOLWINDOW, "ClawClass", "t", WS_POPUP, -9000, 0, w, ht, 0, 0, GetModuleHandleA(0), 0);
     g_gw = gw; g_gh = gh;
     ShowWindow(g_main, SW_SHOWNOACTIVATE);
     return g_main;
