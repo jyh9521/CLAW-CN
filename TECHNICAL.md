@@ -54,8 +54,8 @@ python tools/draw_sign.py mask
 python tools/lama.py <lama_fp32.onnx> build/plates_sign
 python tools/draw_sign.py draw
 python tools/check_images.py
-python tools/draw_installer.py 0.9.0 build/installer
-python tools/build_installer.py 0.9.0
+python tools/draw_installer.py 0.9.1 build/installer
+python tools/build_installer.py 0.9.1
 ```
 
 `build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。

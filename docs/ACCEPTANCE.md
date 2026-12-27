@@ -1,10 +1,12 @@
 # 验收记录
 
-## 0.9.0
+## 0.9.1
+
+修正第 4 关狼港木牌的字边：原来误用了透明色，会露出背景。`check_images.py` 增加了透明点检查。其余与 0.9.0 相同。0.9.0 已停用。
 
 | 项目 | 值 |
 |---|---|
-| 安装程序 | SHA-256 `c71dbea7c544d9836a6ffc21df4876edb0c1883364320713b68c2f772fb058ef` |
+| 安装程序 | SHA-256 `8441c2c6bd19e5918929e449c5c216e1c2fd0cb3c36685386e5935a89f7fd7cf` |
 | `clawcn.dll` | SHA-256 `55a9360de0054d20cbdadcca5584e834a179c23d43a6da1a981d2e8e29a9ab18` |
 | `clawcn.txt` | SHA-256 `02eaf3cb0ebc03a88490fd5adf960b082390f5e76452fee502dfbdba5b8ed403` |
 | 输入 `CLAW.exe` | 1.4.5.4 版，SHA-256 `33cf6e2663823f073d769c3d05a1ad5e13e3e4993ad2cb6822617737395004c6` |

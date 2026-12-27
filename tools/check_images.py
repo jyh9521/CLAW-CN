@@ -3,6 +3,8 @@ import struct
 import sys
 from pathlib import Path
 
+from pcx import read_pid
+
 ROOT = Path(__file__).resolve().parent.parent
 GAME = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'CLAW-1.4.5.4-Complete-Pack'
 OUT = ROOT / 'build/images'
@@ -57,6 +59,9 @@ def main():
         r = p.relative_to(OUT)
         new, old = p.read_bytes(), (GAME / r).read_bytes()
         m = (pcx if p.suffix.upper() == '.PCX' else pid)(new, old)
+        if not m and '/IMAGES/BOSSNAME' not in '/' + r.as_posix() and r.parts[1].startswith('LEVEL') and p.suffix.upper() == '.PID':
+            holes = ((read_pid(p)[0] == 0) & (read_pid(GAME / r)[0] != 0)).sum()     # 招牌和海报上不该多出透明点
+            m = f'多出 {holes} 个透明点' if holes else None
         if m:
             size = m.startswith('尺寸')
             notes += size; bad += not size

@@ -147,7 +147,8 @@ def harbour():
     a, pal = load('lobo')
     rgb = pal[a].astype(np.float32)
     m, z = letters('lobo', a, rgb)
-    near = lambda c: int(nearest(np.array([[c]], np.float32), pal)[0, 0])
+    solid = np.vstack([[[9999, 9999, 9999]], pal[1:]])      # 0 号色是透明
+    near = lambda c: int(nearest(np.array([[c]], np.float32), solid)[0, 0])
     face, spot, soft, lime, black = map(near, ((144, 64, 13), (158, 97, 32), (154, 83, 22), (143, 147, 28), (0, 0, 0)))
     board = [near((99, 1, 24)), near((94, 27, 12))]
     old = cv2.dilate(m, np.ones((5, 5), np.uint8)) & (z | cv2.dilate(m, np.ones((3, 3), np.uint8)))
