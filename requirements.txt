@@ -2,5 +2,3 @@ numpy>=2
 opencv-python-headless>=5
 pillow>=12
 fonttools>=4.60
-# 只有 tools/lama.py 需要
-onnxruntime

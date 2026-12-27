@@ -19,10 +19,10 @@ def boss(n):
     name = BOSS[n]
     H, W = a.shape
     W = max(W, len(name) * 60 + 12 + 3 & ~3)
-    f = dict(font='ZCOOLXiaoWei-Regular.ttf', wght=None, bold=1.0)
-    big = text_mask((W, H), [dict(f, text='击败', px=62, base=57, x=2, x2=W - 3, track=10),
-                             dict(f, text=name, px=62, base=min(H, 134) - 13, x=2, x2=W - 3, track=2 if len(name) > 3 else 10)])
-    ink = like(wobble(big, .55, 2.2, n), ref, pal, bevel=4.0, rough=.10, seed=n)
+    f = dict(font='ZCOOLXiaoWei-Regular.ttf', wght=None, bold=1.3)
+    big = text_mask((W, H), [dict(f, text='击败', px=68, base=57, x=2, x2=W - 3, track=10),
+                             dict(f, text=name, px=68, base=min(H, 134) - 8, x=2, x2=W - 3, track=2 if len(name) > 3 else 10)])
+    ink = like(wobble(big, .3, 2.6, n), ref, pal, bevel=4.6, rough=.07, seed=n)
     write_pid(OUT / rel, GAME / rel, outline(ink, black))
 
 

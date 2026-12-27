@@ -1,17 +1,14 @@
-"""重绘关卡里的招牌、拱门、通缉海报和名次绶带。
-python tools/draw_sign.py mask，然后对 build/plates_sign 运行 lama.py，再 python tools/draw_sign.py draw。"""
-import sys
-mode = sys.argv.pop(1)
+"""重绘关卡里的招牌、拱门、通缉海报和名次绶带。底图用 lama.py 里的模型补。"""
 from screens import *
+import lama
 from pcx import read_pid, write_pid
 
-PLATE = ROOT / 'build/plates_sign'
 SERIF, HAND, PIXEL = 'NotoSerifSC-VF.ttf', 'LXGWMarkerGothic-Regular.ttf', 'fusion-pixel-12px-monospaced-zh_hans.ttf'
 BRUSH = 'MaShanZheng-Regular.ttf'
 
 
-def seg(text, px, base, x, x2, font=SERIF, bold=.4, track=0):
-    return dict(text=text, px=px, base=base, x=x, x2=x2, font=font, wght=900 if 'VF' in font else None, bold=bold, track=track)
+def seg(text, px, base, x, x2, font=SERIF, bold=.4, track=0, wght=900):
+    return dict(text=text, px=px, base=base, x=x, x2=x2, font=font, wght=wght if 'VF' in font else None, bold=bold, track=track)
 
 
 ARCH = [(20, 50), (45, 47), (62, 43), (80, 44), (84, 49), (97, 51), (99, 66), (116, 70), (122, 80), (135, 84), (136, 143), (120, 137), (100, 114), (84, 99), (62, 97), (40, 101), (22, 107)]
@@ -26,18 +23,18 @@ def box(*b):
 # 名字: 关卡, 拼图（行 x 列）, 取字范围, 亮度门槛, 文字, 变形, 描边方式
 SIGNS = {
     'lobo': (4, [['IMAGES/ENDSIGN1/001']], [box(66, 21, 148, 58)], 'green', [seg('狼港', 36, 53, 67, 151, track=8)], None, 'flat'),
-    'port': (5, [['IMAGES/PORT1/001', 'IMAGES/PORT2/001']], [ARCH], 120, [seg('港口', 44, 0, 22, 127, 'NotoSansSC-VF.ttf', .3, 8)], 'arch', 'flat'),
-    'town': (5, [['TILES/FRONT/162', 'TILES/FRONT/163', 'TILES/FRONT/164'], ['TILES/FRONT/165', 'TILES/FRONT/166', 'TILES/FRONT/167']], [TOWN], 40, [seg('小镇', 38, 0, 50, 134, track=4)], 'slope', 'gain'),
+    'port': (5, [['IMAGES/PORT1/001', 'IMAGES/PORT2/001']], [ARCH], 120, [seg('港口', 48, 0, 20, 130, 'NotoSansSC-VF.ttf', .5, 6)], 'arch', 'flat'),
+    'town': (5, [['TILES/FRONT/162', 'TILES/FRONT/163', 'TILES/FRONT/164'], ['TILES/FRONT/165', 'TILES/FRONT/166', 'TILES/FRONT/167']], [TOWN], 40, [seg('小镇', 42, 0, 48, 137, track=2, bold=.6)], 'slope', 'gain'),
     'magistrate': (6, [['IMAGES/ENDSIGN/001']], [box(14, 40, 242, 97)], 46, [seg('治安官总部', 42, 84, 14, 242, track=4)], None, 'rim'),
-    'seafood': (7, [['IMAGES/SIGN1/001']], [box(8, 8, 80, 66)], 9, [seg('海鲜', 37, 53, 6, 86, BRUSH, .5)], None, 'gain'),
-    'bait': (7, [['IMAGES/SIGN2/001']], [box(9, 12, 150, 64)], 9, [seg('鲍勃鱼饵', 35, 51, 9, 151, BRUSH, .5)], None, 'gain'),
+    'seafood': (7, [['IMAGES/SIGN1/001']], [box(8, 8, 80, 66)], 9, [seg('海鲜', 42, 55, 3, 89, BRUSH, .9)], None, 'halo'),
+    'bait': (7, [['IMAGES/SIGN2/001']], [box(9, 12, 150, 64)], 9, [seg('鲍勃鱼饵', 38, 52, 8, 152, BRUSH, .9)], None, 'halo'),
 }
 for lv, d in ((7, 'ENDSIGN'), (8, 'STARTSIGN')):
     for k in (1, 2, 3):
         SIGNS[f'yard{lv}{k}'] = (lv, [[f'IMAGES/{d}/FRAME00{k}']], [box(100, 32, 156, 51), box(50, 52, 210, 95)], 7,
-                                 [seg('老字号', 17, 49, 95, 161, bold=.1, track=3), seg('造船厂', 41, 89, 50, 210, track=7)], None, 'rim')
+                                 [seg('老字号', 18, 49, 90, 168, bold=.2, track=4), seg('造船厂', 46, 91, 48, 212, track=8, bold=.8)], None, 'halo')
 for lv, a, b in ((5, 'WANTED1', 'WANTEDJACK2'), (6, 'WANTED1', 'WANTEDJACK')):
-    SIGNS[f'claw{lv}'] = (lv, [[f'IMAGES/WANTED/{a}']], [box(6, 1, 60, 14), box(10, 18, 56, 34)], 74, [seg('通缉', 12, 13, 6, 59, PIXEL, 0, 12), seg('猫爪', 18, 34, 10, 55, SERIF, .15, 4)], None, None)
+    SIGNS[f'claw{lv}'] = (lv, [[f'IMAGES/WANTED/{a}']], [box(6, 1, 60, 14), box(10, 18, 56, 34)], 74, [seg('通缉', 12, 13, 6, 59, PIXEL, 0, 12), seg('猫爪', 19, 34, 8, 57, SERIF, 0, 5, 700)], None, None)
     SIGNS[f'jack{lv}'] = (lv, [[f'IMAGES/WANTED/{b}']], [box(6, 1, 60, 14), box(6, 17, 58, 29)], 74, [seg('通缉', 12, 13, 6, 59, PIXEL, 0, 12), seg('三花杰克', 12, 27, 4, 57, PIXEL, 0)], None, None)
 
 
@@ -56,7 +53,7 @@ def letters(sign, a, rgb):
     m = rgb[..., 1] > 26 if th == 'green' else (rgb @ np.array((.299, .587, .114))) < th
     m = (m & (z > 0) & (a != 0)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
-    return np.isin(lab, [i for i in range(1, n) if st[i, 4] >= (3 if a.shape[1] < 70 else 14)]).astype(np.uint8), z
+    return np.isin(lab, [i for i in range(1, n) if st[i, 4] >= (3 if a.shape[1] < 70 or sign.startswith('yard') else 14)]).astype(np.uint8), z
 
 
 def bend(big, kind):
@@ -71,35 +68,60 @@ def bend(big, kind):
     return cv2.remap(big, xx, yy - ((mid - H / SS / 2) * SS)[None].astype(np.float32), cv2.INTER_LINEAR)
 
 
+def rows_only(new, hole, rgb, sigma, grain, seed=3):
+    """木纹是横的：把补出来的部分沿行抹平，再从同一行的真木头上取颗粒。"""
+    k = (hole > 0).astype(np.float32)
+    out = new.copy()
+    soft = cv2.GaussianBlur(new, (0, 0), sigmaX=sigma, sigmaY=.01)
+    low = cv2.GaussianBlur(rgb * (1 - k[..., None]), (0, 0), sigmaX=6, sigmaY=.01) / (cv2.GaussianBlur(1 - k, (0, 0), sigmaX=6, sigmaY=.01)[..., None] + 1e-3)
+    rng = np.random.default_rng(seed)
+    for y in np.where(hole.any(1))[0]:
+        bad, ok = np.where(hole[y])[0], np.where((hole[y] == 0) & (rgb[y].sum(1) > 0))[0]
+        out[y, bad] = soft[y, bad]
+        if grain and len(ok):
+            out[y, bad] += (rgb[y, ok] - low[y, ok]).clip(-30, 30)[(rng.integers(len(ok)) + np.arange(len(bad))) % len(ok)] * grain
+    return out.clip(0, 255)
+
+
+def plate(sign, a, rgb, m, z):
+    """去掉原字后的底图。"""
+    lum = rgb @ np.array((.299, .587, .114), np.float32)
+    solid = a != 0
+    if sign == 'magistrate':                 # 字极黑，右下有亮边；只在牌面范围里补，免得外面的空白渗进来
+        zone = np.zeros(a.shape, np.uint8); zone[40:97, 8:246] = 1
+        k = ((lum < 14) & (zone > 0) & solid).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(k, connectivity=8)
+        k = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= 30]).astype(np.uint8)
+        hole = cv2.dilate(np.pad(k, ((1, 0), (1, 0)))[:-1, :-1], np.ones((3, 3), np.uint8)) | cv2.dilate(k, np.ones((3, 3), np.uint8))
+        hole &= zone
+        q = np.s_[36:97, 4:250]
+        out = rgb.copy(); out[q] = lama.inpaint(rgb[q], hole[q])
+        out[q] = rows_only(out[q], hole[q], rgb[q], 7, .8)
+        return out
+    src = cv2.inpaint(rgb.astype(np.uint8), (~solid).astype(np.uint8), 2, cv2.INPAINT_TELEA).astype(np.float32) if (~solid).any() else rgb
+    r = 3 if a.shape[1] < 70 else 7
+    if r == 3: m = m | ((lum < 92) & (z > 0) & solid & (cv2.dilate(m, np.ones((3, 3), np.uint8)) > 0)).astype(np.uint8)     # 字边发虚的一圈
+    hole = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
+    if sign == 'port': hole |= z & (~solid).astype(np.uint8)            # 两块拼图之间有一列透明
+    out = lama.inpaint(src, hole)
+    out[~solid] = rgb[~solid]
+    return out
+
+
 def draw(sign):
     lv, grid, zones, th, segs, warp, edge = SIGNS[sign]
     a, pal = load(sign)
     rgb = pal[a].astype(np.float32)
-    m, _ = letters(sign, a, rgb)
-    plate = np.load(PLATE / f'{sign}.out.npy')
+    m, z = letters(sign, a, rgb)
+    base = plate(sign, a, rgb, m, z)
     H, W = a.shape
-    if sign == 'port':                       # 灰泥墙面平缓，用扩散填补，再加回墙面的细微起伏
-        mk = np.load(PLATE / f'{sign}.in.npz')['mask']
-        plate = cv2.inpaint(rgb.astype(np.uint8), mk, 6, cv2.INPAINT_TELEA).astype(np.float32)
-        wall = rgb[105:175, 20:48]
-        grain = np.tile(wall - cv2.GaussianBlur(wall, (0, 0), 4), (H // 70 + 1, W // 28 + 1, 1))[:H, :W]
-        plate = np.where(mk[..., None] > 0, np.clip(plate + grain, 0, 255), rgb)
-    if sign == 'magistrate':                 # 木纹是横的，沿每一行从字缝里补过去，再加回颗粒
-        mk = cv2.dilate(m, np.ones((5, 5), np.uint8)) > 0
-        plate = rgb.copy()
-        rng = np.random.default_rng(3)
-        for y in np.where(mk.any(1))[0]:
-            ok = np.where(~mk[y] & (a[y] != 0))[0]; bad = np.where(mk[y])[0]
-            line = np.stack([np.interp(bad, ok, rgb[y, ok, c]) for c in range(3)], 1)
-            jit = rgb[y, rng.choice(ok, len(bad))]
-            plate[y, bad] = line * .72 + cv2.blur(jit[None], (5, 1))[0] * .28
     segs = [dict(s) for s in segs]
     if warp:
         for s in segs: s['base'] = int(H / 2 + s['px'] * .38)
     big = text_mask((W, H), segs)
     if warp: big = bend(big, warp)
     cov = (big > 127).reshape(H, SS, W, SS).mean((1, 3)).astype(np.float32)
-    out = plate.copy()
+    out = base.copy()
     d0 = cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5)
     old = (d0 > .5) & (d0 <= 1.5) & (a != 0)
     if edge == 'rim':                        # 右边和下边一道亮线，颜色取自附近原字的亮边
@@ -111,16 +133,31 @@ def draw(sign):
         ring = (ring & ~ink_)[..., None]
         cov = np.where(ink_, 1, 0).astype(np.float32)
         out = np.where(ring, near, out)
+    elif edge == 'halo':                     # 暗牌上的字外面有一圈浅边，颜色和宽窄照原字量
+        rings = [(a != 0) & (d0 > k - .5) & (d0 <= k + .5) & (cv2.boxFilter(z, -1, (1, 1)) > 0) for k in (1, 2, 3)]
+        lum = lambda v: v @ np.array((.299, .587, .114), np.float32)
+        gain = [max(0., float(lum(rgb[k]).mean() - np.median(lum(base[k])))) for k in rings]
+        tone = rgb[rings[1]]; tone = tone[lum(tone) >= np.percentile(lum(tone), 70)].mean(0)
+        big_d = cv2.distanceTransform((big <= 127).astype(np.uint8), cv2.DIST_L2, 5) / SS
+        dist = big_d.reshape(H, SS, W, SS).mean((1, 3))
+        w = np.interp(dist, [0, .6, 1.4, 2.2, 3.2], [0, .75, .75, .4, 0]).astype(np.float32)[..., None] * (cov[..., None] < .5)
+        out = out * (1 - w) + np.maximum(out, tone) * w
     elif edge:
         big_d = cv2.distanceTransform((big <= 127).astype(np.uint8), cv2.DIST_L2, 5) / SS
         ring = (big_d <= 1.4).reshape(H, SS, W, SS).mean((1, 3)).astype(np.float32)[..., None]
-        c, p = np.percentile(rgb[old], 75, axis=0), np.median(plate[old], axis=0)
-        lit = np.clip(plate * np.clip((c + 4) / (p + 4), .6, 3.5), 0, 255) if edge == 'gain' else np.broadcast_to(c, plate.shape)
+        c, p = np.percentile(rgb[old], 75, axis=0), np.median(base[old], axis=0)
+        lit = np.clip(base * np.clip((c + 4) / (p + 4), .6, 3.5), 0, 255) if edge == 'gain' else np.broadcast_to(c, base.shape)
         out = out * (1 - ring) + lit * ring
     face = rgb[m > 0]
     core = cv2.erode(m, np.ones((2, 2), np.uint8)) > 0
     ink = np.median(rgb[core] if core.sum() > 30 else face, axis=0)
     if edge is None: ink = np.percentile(face, 25, axis=0); cov = np.clip(cov * 1.2, 0, 1)
+    if edge and core.sum() > 200:            # 字面的斑驳：原字有多少深浅，新字就有多少
+        pool = rgb[core & (rgb @ np.array((.299, .587, .114), np.float32) < 14)] if sign == 'magistrate' else rgb[core]
+        pool = pool[np.argsort(pool @ np.array((.299, .587, .114), np.float32), kind='stable')][:int(len(pool) * .8)]      # 最亮的两成是字边，不算字面
+        n = cv2.GaussianBlur(np.random.default_rng(7).standard_normal(a.shape), (0, 0), 2.2)
+        rank = np.argsort(np.argsort(n.ravel())).reshape(a.shape) / n.size
+        ink = pool[(rank * len(pool)).astype(int)]
     out = out * (1 - cov[..., None]) + ink * cov[..., None]
     out[a == 0] = rgb[a == 0]
     ch = (np.abs(out - rgb).max(2) > 1) & (a != 0)
@@ -151,14 +188,15 @@ def harbour():
     near = lambda c: int(nearest(np.array([[c]], np.float32), solid)[0, 0])
     face, spot, soft, lime, black = map(near, ((144, 64, 13), (158, 97, 32), (154, 83, 22), (143, 147, 28), (0, 0, 0)))
     board = [near((99, 1, 24)), near((94, 27, 12))]
-    old = cv2.dilate(m, np.ones((5, 5), np.uint8)) & (z | cv2.dilate(m, np.ones((3, 3), np.uint8)))
+    zone = np.zeros(a.shape, np.uint8); zone[21:59, 66:151] = 1
+    wood = (rgb[..., 1] < 30) & (rgb[..., 0] > 60)
+    hole = (~wood & (zone > 0)).astype(np.uint8)
+    q = np.s_[21:61, 64:150]                                # 避开上面的箭头，否则会照着再画一支
+    base = rgb.copy(); base[q] = lama.inpaint(rgb[q], hole[q], 1.5)
+    base[q] = rows_only(base[q], hole[q], rgb[q], 5, 0)
     new = a.copy()
-    for y in np.where(old.any(1))[0]:
-        xs = np.where(old[y])[0]
-        row = a[y, xs[0]:xs[-1] + 1]; keep = row[(old[y, xs[0]:xs[-1] + 1] == 0) & np.isin(row, board)]
-        side = np.r_[keep, a[y, max(0, xs[0] - 6):xs[0]]]
-        side = side[np.isin(side, board)]
-        new[y, xs] = np.bincount(side, minlength=256).argmax() if len(side) else board[0]
+    k = hole > 0
+    new[k] = np.array(board, np.uint8)[nearest(base[k], pal[board])]     # 板面原本只有这两种颜色
     segs = [dict(s) for s in SIGNS['lobo'][4]]
     big = text_mask((a.shape[1], a.shape[0]), segs)
     ink = (big > 127).reshape(a.shape[0], SS, a.shape[1], SS).mean((1, 3)) > .5
@@ -196,26 +234,6 @@ def ribbons():
 
 
 if __name__ == '__main__':
-    PLATE.mkdir(parents=True, exist_ok=True)
-    if mode == 'mask':
-        for s in SIGNS:
-            a, pal = load(s); rgb = pal[a].astype(np.float32)
-            m, z = letters(s, a, rgb)
-            if a.shape[1] < 70:                      # 小海报逐笔补；大招牌整块重补，免得留下字缝
-                mk = cv2.dilate(m, np.ones((3, 3), np.uint8))
-            elif s in ('port', 'magistrate', 'lobo', 'bait', 'seafood'):
-                r = 9 if s == 'port' else 7
-                mk = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
-            else:
-                mk = z
-            mk &= (a != 0).astype(np.uint8)
-            if s == 'port': mk |= z & (a == 0).astype(np.uint8)     # 两块拼图之间有一列透明
-            src = rgb.copy()
-            if (a == 0).any(): src = cv2.inpaint(rgb.astype(np.uint8), (a == 0).astype(np.uint8), 2, cv2.INPAINT_TELEA).astype(np.float32)
-            f = PLATE / f'{s}.in.npz'
-            if f.exists() and (np.load(f)['mask'] == mk).all() and (np.load(f)['rgb'] == src).all(): continue
-            np.savez(f, rgb=src, mask=mk)
-    else:
-        for s in SIGNS: harbour() if s == 'lobo' else draw(s)
-        ribbons()
-        print('招牌', len(SIGNS), '绶带 4')
+    for s in SIGNS: harbour() if s == 'lobo' else draw(s)
+    ribbons()
+    print('招牌', len(SIGNS), '绶带 4')

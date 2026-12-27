@@ -1,14 +1,13 @@
-"""重绘标题画面、主菜单和帮助页的标题字，以及帮助页、ENGAGE 页文字。
-第一步 python tools/draw_title.py mask 产出待补背景；运行 lama.py 后再执行 python tools/draw_title.py draw。"""
-import sys
-mode = sys.argv.pop(1)
+"""重绘标题画面、主菜单和帮助页的标题字，以及帮助页、ENGAGE 页文字。"""
 from logo import *
 from screens import *
+import lama
 
-from draw_map import ink_mask, write
+from draw_map import hole_of, ink_mask, write, zone
 
-PLATE = ROOT / 'build/plates'
-CUT = [(228, 108), (196, 127), (200, 175), (225, 242), (420, 243), (505, 243), (552, 235), (552, 80), (228, 80)]
+# 大标题里要去掉的 L、A、W；左边整只 C 连同鸟头、下面的花饰都保留
+CUT = [(243, 80), (560, 70), (560, 238), (505, 243), (420, 243), (300, 239), (225, 243), (225, 215), (243, 170)]
+SMALL = [(293, 0), (464, 0), (464, 84), (440, 87), (400, 88), (370, 90), (330, 94), (300, 100), (282, 101), (282, 60), (290, 46), (290, 22)]
 
 
 def poly(shape, pts):
@@ -26,37 +25,57 @@ def blob(m, r):
     return cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
 
 
-def title_mask(rgb):
-    m = metal(rgb, (70, 80, 552, 390))
-    cut = m & poly(m.shape, CUT)
+def title_mask(rgb, dy=0):
+    m = metal(rgb, (70, 80 + dy, 552, 390 + dy))
+    cut = m & poly(m.shape, [(x, y + dy) for x, y in CUT])
     keep = m & ~cut
-    s = np.zeros_like(cut); s[8:, 8:] = cut[:-8, :-8]
-    mk = blob(cut, 9) | blob(s, 11)
-    return (mk > 0) & (blob(keep, 2) == 0), keep
+    s = np.zeros_like(cut)
+    for t in range(11):                      # 投影往右下拖得很长，要一起去掉，不然补出来会留下字影
+        s |= np.roll(np.roll(cut, round(t * 1.4), 0), round(t * 1.9), 1)
+    hole = cv2.morphologyEx(blob(s, 8) | blob(cut, 11), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8))
+    hole[:, :243] &= blob(cut, 7)[:, :243]
+    return (hole > 0) & (blob(keep, 2) == 0), keep
+
+
+def fine(rgb):
+    """去掉大块明暗，只剩线条和纸纹。"""
+    y = np.log((rgb @ np.array((.299, .587, .114), np.float32)).astype(np.float32) + 12)
+    return y - cv2.GaussianBlur(y, (0, 0), 6)
+
+
+def map_lines(rgb, hole):
+    """标题底下的旧地图就是游戏里的藏宝图。逐块比对求出位置关系，把被大字挡住的山、河、海岸线取回来。"""
+    _, _, src = load('Assets/STATES/BOOTY/SCREENS/022MAP.PCX')
+    a, b = fine(rgb), fine(src)
+    bad = blob(metal(rgb, (60, 70, 600, 400)), 12) | hole.astype(np.uint8)
+    bad[430:] = bad[:20] = 1; bad[:, :20] = bad[:, 620:] = 1
+    ok = (bad == 0).astype(np.float32)
+    p, q, r = [], [], 24
+    for y in range(r, 480 - r, 12):
+        for x in range(r, 640 - r, 12):
+            o = ok[y - r:y + r, x - r:x + r]
+            if o.mean() < .7: continue
+            ya, xa = max(0, y - r - 30), max(0, x - r - 30)
+            _, c, _, (u, v) = cv2.minMaxLoc(np.nan_to_num(cv2.matchTemplate(b[ya:y + r + 30, xa:x + r + 30], a[y - r:y + r, x - r:x + r], cv2.TM_CCORR_NORMED, mask=o)))
+            if c > .35: p.append((x, y)); q.append((xa + u + r, ya + v + r))
+    M, inl = cv2.estimateAffine2D(np.float32(p), np.float32(q), ransacReprojThreshold=2.5)
+    if inl.mean() < .8: raise RuntimeError(f'旧地图对不上：{int(inl.sum())}/{len(p)}')
+    new = read_pcx(OUT / 'Assets/STATES/BOOTY/SCREENS/022MAP.PCX')            # 用已经换成中文地名的那张
+    w = lambda i: cv2.warpAffine(i, M.astype(np.float32), (640, 480), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    k = ok > 0; g = float((a[k] * w(b)[k]).sum() / (w(b)[k] ** 2).sum())
+    return w(fine(new[1][new[0]].astype(np.float32))) * min(1, g)
 
 
 def old_names(rgb, dy):
     """标题底下那张旧地图上还能认出来的字：森林和护符改中文，被标题字盖住一半的 Lobo 抹掉。"""
     out = rgb
-    for text, (x1, y1, x2, y2), px, cx, base in (('盗贼森林', (50, 24, 134, 42), 16, 91, 40), ('九命护符', (529, 432, 606, 466), 17, 568, 456), ('', (114, 190, 146, 208), 0, 0, 0)):
+    for text, (x1, y1, x2, y2), px, cx, base in (('盗贼森林', (50, 24, 134, 42), 17, 92, 41), ('九命护符', (529, 432, 606, 466), 17, 568, 456), ('', (114, 190, 146, 208), 0, 0, 0)):
         b = (x1, y1 + dy, x2, y2 + dy)
-        m = ink_mask(out, b, '九命护符')
+        m = ink_mask(out, [b], '九命护符')
         ink = np.percentile(out[m > 0], 10, axis=0)
-        mm = cv2.dilate(m, np.ones((3, 3), np.uint8))
-        out = cv2.inpaint(out.clip(0, 255).astype(np.uint8), mm, 4, cv2.INPAINT_TELEA).astype(np.float32)
-        if text: out = write(out, text, px, cx, base + dy, 2, 0, ink)
+        out = lama.patch(out, hole_of(m, zone(m.shape, [b])))
+        if text: out = write(out, text, px, cx, base + dy, 2, 0, ink * .7, 'LXGWMarkerGothic-Regular.ttf')
     return out
-
-
-def words():
-    """两处标题共用的字面（大图尺寸）。"""
-    f = PLATE / 'words.npz'                  # 拼纹理较慢，结果留着；改了 logo.py 要删掉它
-    if f.exists():
-        d = np.load(f); return d['cov'], d['c']
-    _, _, rgb = load('Assets/STATES/ATTRACT/SCREENS/TITLE.PCX')
-    cov, c = title((420, 116), [dict(text='猫爪船长', px=103, base=96, bold=.9, x=1, x2=418)], rgb, (70, 80, 552, 390))
-    np.savez(f, cov=cov, c=c)
-    return cov, c
 
 
 def put(rgb, cov, c, x, y, keep, off, sigma, alpha=.85):
@@ -107,22 +126,20 @@ def pick(a, rgb, box, kind):
 
 
 def main():
-    PLATE.mkdir(parents=True, exist_ok=True)
     rel = 'Assets/STATES/{}/SCREENS/TITLE.PCX'
-    if mode == 'mask':
-        for s in ('ATTRACT', 'RACING'):
-            _, _, rgb = load(rel.format(s))
-            np.savez(PLATE / f'{s}.in.npz', rgb=rgb, mask=title_mask(rgb)[0].astype(np.uint8))
-        return
-    cov, c = words()
-    k = 229 / 414
-    scov, sc = (cv2.resize(x, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) for x in (cov, c))
+    rgb = load(rel.format('ATTRACT'))[2]
+    menu = load('Assets/STATES/MENU/SCREENS/MENU.PCX')[2]
+    cov, c = title((322, 130), [dict(text='猫爪船长', px=120, base=112, bold=.9, x=1, x2=435)], rgb, (70, 80, 552, 390), squeeze=.735)
+    scov, sc = title((170, 72), [dict(text='猫爪船长', px=65, base=62, bold=.5, x=1, x2=225)], menu, (195, 3, 460, 135), squeeze=.745, unit=11., bevel=1.4, depth=1.2, amp=.25)
     for s in ('ATTRACT', 'RACING'):
-        plate = np.load(PLATE / f'{s}.out.npy')
-        _, keep = title_mask(load(rel.format(s))[2])
+        rgb = load(rel.format(s))[2]
         dy = -2 if s == 'RACING' else 0
+        hole, keep = title_mask(rgb, dy)
+        plate = lama.inpaint(rgb, hole, 1)
+        soft = cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 1.2) * (blob(keep, 1) == 0)
+        plate = plate * np.exp(map_lines(rgb, hole) * soft)[..., None]
         plate = old_names(plate, dy)
-        new = put(plate, cov, c, 131, 134 + dy, keep, (5, 5), 3.5)
+        new = put(plate, cov, c, 246, 108 + dy, keep, (6, 6), 4.5)
         spread(s, 'TITLE', new, VIEWS if s == 'ATTRACT' else VIEWS[:1])
     for v in VIEWS[1:]:                      # 宽屏的 RACING 标题与 ATTRACT 是同一张
         a = f'Assets/STATES/RACING/{v}/TITLE.PCX'; b = f'Assets/STATES/ATTRACT/{v}/TITLE.PCX'
@@ -134,13 +151,15 @@ def main():
     def small(rgb, dx, dy):
         """小标题：去掉 LAW，C 改成弧形花饰。"""
         m = metal(rgb, (195 + dx, 3 + dy, 460 + dx, 135 + dy))
-        cut = poly(m.shape, [(x + dx, y + dy) for x, y in ((280, 18), (267, 27), (276, 60), (284, 90), (380, 90), (415, 89), (440, 89), (462, 84), (462, 0), (280, 0))])
+        cut = poly(m.shape, [(x + dx, y + dy) for x, y in SMALL])
         keep = m & ~cut
-        gone = (cut > 0) & (blob(keep, 2) == 0)
-        out = rgb.copy(); out[gone] = credits[gone]
-        soft = cv2.GaussianBlur(gone.astype(np.float32), (0, 0), 1)[..., None]
-        return put(out, scov, sc, 225 + dx, 30 + dy, keep, (3, 3), 2), soft
-    _, _, menu = load('Assets/STATES/MENU/SCREENS/MENU.PCX')
+        s = np.zeros_like(m)
+        for t in range(9): s |= np.roll(np.roll(m & cut, t, 0), t, 1)            # 连同拖在右下的投影
+        gone = cv2.morphologyEx(blob(s, 5), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        soft = cv2.GaussianBlur(gone.astype(np.float32), (0, 0), 2)
+        soft = np.where(blob(keep, 2) > 0, 0, np.maximum(soft, blob(m & cut, 5)) * cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 1))[..., None]
+        out = rgb * (1 - soft) + credits * soft
+        return put(out, scov, sc, 290 + dx, 18 + dy, keep, (4, 4), 2.4), soft
     spread('MENU', 'MENU', small(menu, 0, 0)[0])
 
     a, pal, helpi = load('Assets/STATES/HELP/SCREENS/HELP.PCX')

@@ -1,7 +1,7 @@
-"""《猫爪船长》标题字：从原标题的银色雕花面取纹理小块拼出新字面，再按统一光向压出边缘。"""
+"""《猫爪船长》标题字：在字面上刻出弧线、双线和螺旋眼，按统一光向算明暗，颜色照原标题银色字面的分布取。"""
 from gold import *
 
-P, O = 10, 4                # 纹理块边长、重叠宽度
+
 
 
 def metal(rgb, box):
@@ -19,43 +19,72 @@ def metal(rgb, box):
     return out
 
 
-def quilt(rgb, mask, shape, seed=4):
-    """图像拼接：把 mask 内部的小块按重叠误差最小拼满 shape。"""
-    ok = cv2.erode(mask, np.ones((P, P), np.uint8), anchor=(0, 0), borderValue=0)
-    ys, xs = np.where(ok[:-P, :-P])
-    bank = np.stack([rgb[y:y + P, x:x + P] for y, x in zip(ys, xs)]).astype(np.float32)
-    if len(bank) < 50:
-        raise ValueError(f'纹理样本太少：{len(bank)}')
+def engrave(big, unit, seed):
+    """在字面里刻线。unit 是刻痕的疏密尺度（原尺寸像素）。返回刻痕深度（0..1）。"""
     rng = np.random.default_rng(seed)
-    step = P - O
-    H, W = shape
-    out = np.zeros((H + P, W + P, 3), np.float32)
-    ramp_ = np.clip((np.arange(P) + .5) / O, 0, 1)
-    for y in range(0, H, step):
-        for x in range(0, W, step):
-            e = np.zeros(len(bank), np.float32)
-            if x: e += ((bank[:, :, :O] - out[y:y + P, x:x + O]) ** 2).mean((1, 2, 3))
-            if y: e += ((bank[:, :O] - out[y:y + O, x:x + P]) ** 2).mean((1, 2, 3))
-            if x or y:
-                k = rng.choice(np.argpartition(e, 6)[:6])
-            else:
-                k = rng.integers(len(bank))
-            w = np.ones((P, P), np.float32)
-            if x: w *= ramp_[None]
-            if y: w *= ramp_[:, None]
-            dst = out[y:y + P, x:x + P]
-            dst[:] = dst * (1 - w[..., None]) + bank[k] * w[..., None]
-    return out[:H, :W]
+    inside = (big > 127).astype(np.uint8)
+    dist = cv2.distanceTransform(inside, cv2.DIST_L2, 5) / SS
+    cut = np.zeros_like(big)
+    free, eyes = inside.copy(), inside.copy()
+    line = round(max(.8, unit * .11) * SS)
+    def off(x, y, r): cv2.circle(free, (int(x), int(y)), int(r * SS), 0, -1)
+    # 笔画宽的地方刻螺旋眼
+    peak = dist * (dist >= cv2.dilate(dist, np.ones((int(unit * SS), int(unit * SS)), np.uint8)) - 1e-3)
+    ys, xs = np.where(peak > unit * .62)
+    for i in rng.permutation(len(ys)):
+        x, y = int(xs[i]), int(ys[i])
+        if not eyes[y, x]: continue
+        r = min(dist[y, x] * .8, unit * .75)
+        t = np.linspace(0, 2 * np.pi * 1.8, 60); rad = r * SS * (.12 + .88 * t / t[-1]); t0 = rng.uniform(0, 6.3)
+        cv2.polylines(cut, [np.stack([x + rad * np.cos(t + t0), y + rad * np.sin(t + t0)], 1).astype(np.int32)], False, 255, line)
+        cv2.circle(cut, (x, y), int(r * SS * .16), 255, -1)
+        off(x, y, unit * 1.0); cv2.circle(eyes, (x, y), int(unit * 6.5 * SS), 0, -1)
+    # 其余地方刻斜着横过笔画的弧线，常常两三条并排
+    ys, xs = np.where((dist > unit * .16) & (free > 0))
+    for i in rng.permutation(len(ys))[:20000]:
+        x, y = int(xs[i]), int(ys[i])
+        if not free[y, x]: continue
+        R = unit * rng.uniform(.9, 2.6) * SS; ang = rng.choice([90, 270]) + rng.normal(0, 1) * 14 + rng.choice([-28, 24])
+        cx, cy = x - R * np.cos(np.radians(ang)), y - R * np.sin(np.radians(ang))
+        span = rng.uniform(30, 62)
+        for k in range(rng.choice([1, 2, 3], p=[.35, .45, .2])):
+            q = int(R + k * unit * .3 * SS)
+            cv2.ellipse(cut, (int(cx), int(cy)), (q, q), 0, ang - span, ang + span, 255, line)
+        off(x, y, unit * rng.uniform(.95, 1.55))
+    k = int(unit * SS) | 1                                 # 太细的笔画不刻，免得断开
+    cut[cv2.dilate(cv2.resize(dist, None, fx=.25, fy=.25), np.ones((k // 4 | 1, k // 4 | 1), np.uint8)).repeat(4, 0).repeat(4, 1)[:cut.shape[0], :cut.shape[1]] < unit * .22] = 0
+    return cv2.GaussianBlur(cut, (0, 0), SS * .22).astype(np.float32) / 255 * inside
 
 
-def emboss(big, tex, bevel=2.6, light=70, dark=105):
-    """把纹理贴到字面上，边缘迎光提亮、背光压暗。返回覆盖率和 RGB。"""
-    cov, lum = shade(big, bevel)
-    add = np.where(lum > 0, lum * light, lum * dark)
-    return cov, np.clip(tex + add[..., None], 0, 250)
-
-
-def title(size, lines, src, box, bevel=2.6, amp=.5, seed=5):
-    big = wobble(text_mask(size, lines), amp, 2.0, seed)
+def carve(big, src, mask, unit=10., bevel=2.4, depth=1.6, seed=5):
+    """字面立体化并上色。src、mask 是原标题和它的银色字面。"""
+    cut = engrave(big, unit, seed)
+    dist = cv2.distanceTransform((big > 127).astype(np.uint8), cv2.DIST_L2, 5)
+    notch = (cut > .45) & (dist < SS * .9)                  # 刻痕走到边上，边缘就缺一小口
+    solid = ((big > 127) & ~notch).astype(np.uint8)
+    dist = cv2.distanceTransform(solid, cv2.DIST_L2, 5)
+    h = np.minimum(dist / (bevel * SS), 1)
+    h = cv2.GaussianBlur(np.sqrt(1 - (1 - h) ** 2) * bevel * SS - cut * depth * SS, (0, 0), SS * .3)
+    gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(h, cv2.CV_32F, 0, 1, ksize=3) / 8
+    lit = (gx + gy) * .62 / np.sqrt(gx * gx + gy * gy + 1) - cut * .45
     H, W = big.shape[0] // SS, big.shape[1] // SS
-    return emboss(big, quilt(src, metal(src, box), (H, W), seed), bevel)
+    down = lambda a: a[:H * SS, :W * SS].reshape(H, SS, W, SS).mean((1, 3))
+    cov = down(solid.astype(np.float32))
+    lum = down((lit * solid).astype(np.float32)) / np.maximum(cov, 1e-3)
+    n = cv2.GaussianBlur(np.random.default_rng(seed).standard_normal((H, W)), (0, 0), unit * .35)
+    lum = lum + .025 * n / n.std()
+    pool = src[mask > 0]; y = pool @ np.array((.299, .587, .114), np.float32)
+    ok = (pool.max(1) - pool.min(1) < 60) & (y > np.percentile(y, 2)); pool, y = pool[ok], y[ok]
+    pool = pool[np.argsort(y, kind='stable')]
+    face = cov > .05
+    rank = np.zeros((H, W)); rank[face] = np.argsort(np.argsort(lum[face], kind='stable'), kind='stable') / face.sum()
+    c = np.stack([np.interp(rank * (len(pool) - 1), np.arange(len(pool)), cv2.blur(pool[:, i:i + 1].astype(np.float32), (1, 25))[:, 0]) for i in range(3)], 2)
+    return cov, c.astype(np.float32)
+
+
+def title(size, lines, src, box, squeeze=1., amp=.4, seed=5, **kw):
+    """squeeze 小于 1 时把字压窄，刻痕和边缘的宽度不变。"""
+    W, H = size
+    big = text_mask((round(W / squeeze), H), lines)
+    if squeeze != 1: big = cv2.resize(big, (W * SS, H * SS), interpolation=cv2.INTER_AREA)
+    return carve(wobble(big, amp, 2.0, seed), src, metal(src, box), seed=seed, **kw)

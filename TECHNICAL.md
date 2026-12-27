@@ -26,7 +26,7 @@
 | `draw_loading.py`、`draw_map.py` | 载入图、藏宝图 |
 | `draw_title.py`、`draw_sign.py` | 标题、帮助页、招牌、海报、绶带 |
 
-PCX 和 PID 的读写在 `tools/pcx.py`，写出时沿用原文件的文件头和调色板。标题和部分招牌的背景用 LaMa 模型补全，脚本是 `tools/lama.py`，模型 `lama_fp32.onnx` 需要另外准备，输入为 512×512。
+PCX 和 PID 的读写在 `tools/pcx.py`，写出时沿用原文件的文件头和调色板。标题、藏宝图、招牌和海报的背景用 LaMa 模型补全，代码在 `tools/lama.py`，由各绘图脚本调用。模型 `lama_fp32.onnx` 需要另外准备，放在 `build/models`，也可以用环境变量 `LAMA_MODEL` 指定位置。补过的图块存放在 `build/tiles`，再次运行时直接使用。
 
 ## 安装程序
 
@@ -46,16 +46,12 @@ python tools/draw_menu.py
 python tools/draw_ingame.py
 python tools/draw_banner.py
 python tools/draw_loading.py
-python tools/draw_title.py mask
-python tools/lama.py <lama_fp32.onnx> build/plates
-python tools/draw_title.py draw
 python tools/draw_map.py
-python tools/draw_sign.py mask
-python tools/lama.py <lama_fp32.onnx> build/plates_sign
-python tools/draw_sign.py draw
+python tools/draw_title.py
+python tools/draw_sign.py
 python tools/check_images.py
 python tools/draw_installer.py 0.9.1 build/installer
 python tools/build_installer.py 0.9.1
 ```
 
-`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。
+标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。
