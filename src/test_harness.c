@@ -163,6 +163,10 @@ static void subtitles(HMODULE h, const char *avi, int argc, char **argv)
     printf("closed, overlay left=%d\n", FindWindowA("ClawCNSubtitle", 0) != 0);
 }
 
+static LPSTR g_accel;
+static BOOL CALLBACK one(HMODULE h, LPCSTR t, LPSTR n, LONG_PTR p) { g_accel = IS_INTRESOURCE(n) ? n : _strdup(n); return FALSE; }
+static LPSTR first_accel(HMODULE h) { EnumResourceNamesA(h, (LPCSTR)RT_ACCELERATOR, one, 0); return g_accel; }
+
 int main(int argc, char **argv)
 {
     HMODULE h = LoadLibraryA(argv[1]); int (*init)(int); int bpp, n; char line[4096], p[300];
@@ -172,6 +176,22 @@ int main(int argc, char **argv)
     if (!h) { printf("load failed %lu\n", GetLastError()); return 1; }
     init = (void *)GetProcAddress(h, "clawcn_init");
     n = init(1 | 2); printf("hooks=%d\n", n);
+    { /* F1：增强补丁占用时，游戏的帮助快捷键不能触发；其他键和停止报告后照常 */
+        HMODULE x = LoadLibraryExA(argv[2], 0, LOAD_LIBRARY_AS_DATAFILE); HACCEL a = 0; MSG k = {0}; int r[4];
+        HRSRC q = FindResourceA(x, first_accel(x), (LPCSTR)RT_ACCELERATOR); HGLOBAL g; void (*keep)(void) = (void *)GetProcAddress(h, "clawcn_keep_f1");
+        g = q ? LoadResource(x, q) : 0;
+        if (g) {
+            WORD *t = LockResource(g); int c = SizeofResource(x, q) / 8, i; ACCEL *v = calloc(c, sizeof *v);
+            for (i = 0; i < c; i++) { v[i].fVirt = (BYTE)(t[i * 4] & 0x7F); v[i].key = t[i * 4 + 1]; v[i].cmd = t[i * 4 + 2]; }
+            a = CreateAcceleratorTableA(v, c);
+        }
+        k.hwnd = CreateWindowExA(WS_EX_TOOLWINDOW, "STATIC", "", WS_POPUP, -5000, 0, 9, 9, 0, 0, 0, 0); k.message = WM_KEYDOWN;
+        k.wParam = VK_F1; r[0] = TranslateAcceleratorA(k.hwnd, a, &k) != 0;
+        keep(); r[1] = TranslateAcceleratorA(k.hwnd, a, &k) != 0;
+        k.wParam = VK_F2; r[2] = TranslateAcceleratorA(k.hwnd, a, &k) != 0;
+        Sleep(600); k.wParam = VK_F1; r[3] = TranslateAcceleratorA(k.hwnd, a, &k) != 0;
+        printf("F1 help: normal=%d kept=%d F2=%d after=%d (expect 1 0 1 1)\n", r[0], r[1], r[2], r[3]); DestroyWindow(k.hwnd);
+    }
     if (argc > 5) { subtitles(h, argv[5], argc - 6, argv + 6); return 0; }
     /* 文字：8 位调色板（与游戏画面一致）和 32 位各画一遍 */
     for (bpp = 8; bpp <= 32; bpp += 24) {

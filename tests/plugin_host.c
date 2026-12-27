@@ -18,7 +18,7 @@ int main(int argc, char **argv)
     w = CreateWindowExA(WS_EX_TOOLWINDOW, "STATIC", "Claw", WS_POPUP, -5000, 0, 10, 10, 0, 0, 0, 0);
     sprintf(code, "ffi=require'ffi' ffi.cdef[[int MessageBoxA(void*,const char*,const char*,int);]] local w=0 "
         "function nRes(a,b) return b and w or 1 end package.path='.\\\\?.lua' local p=require('Plugins.ClawCN') "
-        "p.menu() w=%d p.menu() p.map(nil) p.map(nil) return p.map~=nil", (int)w);
+        "p.menu() w=%d p.menu() p.map(nil) _chameleon={[0]=9} chamStates={Gameplay=9} CAFTA={Keybinds={['Custom Menu']='F1'}} p.map(nil) CAFTA.Keybinds={['Custom Menu']=0x70} p.map(nil) CAFTA=nil p.map(nil) return p.map~=nil", (int)w);
     if (argc > 2) {
         FILE *f = fopen(argv[2], "rb"); static char src[60000]; size_t n = f ? fread(src, 1, sizeof src - 1, f) : 0;
         if (!n) { printf("no script\n"); return 1; }

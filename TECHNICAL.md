@@ -8,6 +8,7 @@
 |---|---|
 | `TextOutA`、`ExtTextOutA`、`GetTextExtentPoint32A`、`DrawTextA` | 画面上的文字和排版 |
 | `MessageBoxA`、`SetDlgItemTextA`、`SetWindowTextA`、`DialogBoxParamA`、`CreateDialogIndirectParamA`、`CreateWindowExA`、`SendMessageA` | 对话框、列表和窗口标题 |
+| `TranslateAcceleratorA` | CAFTA Addon 的菜单设为单独按 F1 时，关卡里不让 F1 触发游戏的帮助快捷键 |
 | `mciSendCommandA` | 过场影片的播放进度，用来显示字幕 |
 | `CLAW.exe` 的 `0x4FC6B4`、`0x4B3DA0` | 查找和播放语音，用来显示关卡内字幕 |
 | `CLAW.exe` 的 `0x4C8550` | 推进角色动画，用来判断是哪个角色在说话，并让字幕跟着角色移动 |
@@ -70,8 +71,8 @@ python tools/draw_map.py
 python tools/draw_title.py
 python tools/draw_sign.py
 python tools/check_images.py
-python tools/draw_installer.py 0.9.5 build/installer
-python tools/build_installer.py 0.9.5
+python tools/draw_installer.py 0.9.6 build/installer
+python tools/build_installer.py 0.9.6
 ```
 
 标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。

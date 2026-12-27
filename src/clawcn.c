@@ -1134,6 +1134,8 @@ static int __fastcall h_Play(void *self, void *edx, int vol, int b, int c, int d
 /* ---------- 对外接口 ---------- */
 static HMODULE g_self;
 
+static int WINAPI h_TranslateAcceleratorA(HWND, HACCEL, LPMSG);
+static int (WINAPI *o_TranslateAcceleratorA)(HWND, HACCEL, LPMSG);
 EXPORT int __cdecl clawcn_init(int flags)
 {
     static int done; char p[MAX_PATH + 32]; int n = 0, i;
@@ -1182,6 +1184,7 @@ EXPORT int __cdecl clawcn_init(int flags)
         n += hook_exe(0x4E5780, "\x55\x8B\xEC\x83\xE4\xF8", 6, h_Measure, (void **)&o_Measure);
         n += hook_exe(0x505129, "\x55\x8B\xEC\x83\xEC\x3C", 6, h_PointFont, (void **)&o_PointFont);
     }
+    n += hook("user32.dll", "TranslateAcceleratorA", h_TranslateAcceleratorA, (void **)&o_TranslateAcceleratorA);
     p_level = exe_level; p_claw = exe_claw; p_camera = exe_camera;
     if (g_opt_voice && !(flags & 2)) {
         n += hook_exe(0x4FC6B4, "\x55\x8B\xEC\x8D\x45\x08", 6, h_Lookup, (void **)&o_Lookup);
@@ -1191,6 +1194,17 @@ EXPORT int __cdecl clawcn_init(int flags)
     logf_("ready: %d hooks, %d patterns, %d cues, %d voices", n, g_npat, g_ncue, g_nvoice);
     return done = n;
 }
+
+/* CAFTA Addon 的菜单改用 F1 时，游戏自己的 F1 快捷键会同时打开帮助页。关卡进行中由 ClawCN.lua 每帧报告一次，
+   这期间不把 F1 交给快捷键表；停在菜单里或没有报告时照常。菜单里的“帮助”不走快捷键表，不受影响 */
+static DWORD g_f1_tick; static BOOL g_f1;
+static int (WINAPI *o_TranslateAcceleratorA)(HWND, HACCEL, LPMSG);
+static int WINAPI h_TranslateAcceleratorA(HWND w, HACCEL a, LPMSG m)
+{
+    if (g_f1 && m && m->message == WM_KEYDOWN && m->wParam == VK_F1 && GetTickCount() - g_f1_tick < 500) return 0;
+    return o_TranslateAcceleratorA(w, a, m);
+}
+EXPORT void __cdecl clawcn_keep_f1(void) { g_f1_tick = GetTickCount(); g_f1 = TRUE; }
 
 /* 窗口类是 ANSI 的，直接用 DefWindowProcW 写入 Unicode 标题 */
 EXPORT void __cdecl clawcn_title(HWND w)

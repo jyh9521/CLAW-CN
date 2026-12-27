@@ -5,6 +5,7 @@ local ok, lib = pcall(function()
 	ffi.cdef[[
 		int  __cdecl clawcn_init(int flags);
 		void __cdecl clawcn_title(void* window);
+		void __cdecl clawcn_keep_f1(void);
 	]]
 	return ffi.load(".\\Plugins\\ClawCN\\clawcn.dll")
 end)
@@ -27,7 +28,18 @@ local function title()
 	end
 end
 
+-- CAFTA Addon 的菜单设为单独按 F1 时，关卡里不再弹出游戏的帮助页
+local function menuUsesF1()
+	for name, key in pairs(type(CAFTA) == "table" and CAFTA.Keybinds or {}) do
+		if string.upper(name) == "CUSTOM MENU" then return key == 0x70 or string.upper(tostring(key)) == "F1" end
+	end
+	return false
+end
+
 PLUGIN.menu = title
-PLUGIN.map = title
+PLUGIN.map = function()
+	title()
+	if _chameleon and chamStates and _chameleon[0] == chamStates.Gameplay and menuUsesF1() then lib.clawcn_keep_f1() end
+end
 
 return PLUGIN
