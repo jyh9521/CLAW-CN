@@ -5,7 +5,7 @@
 import re
 import sys
 from gold import *
-from logo import emboss
+from logo import carve
 from PIL import Image, ImageDraw, ImageFont
 
 K = 2
@@ -41,13 +41,10 @@ def sheet(h, w, box):
     return d + noise(h, w, 14, 14, 3) * 5 + noise(h, w, 3, 3, 4) * 1.8
 
 
-def silver(h, w):
-    """自己生成的银面纹理：弯曲的刻痕。"""
-    a, b = noise(h, w, 9, 9, 11), noise(h, w, 9, 9, 12)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    v = np.sin((xx * .5 + yy * .9) * .28 + a * 3.2) * .6 + np.sin((xx * .8 - yy * .4) * .22 + b * 3.4) * .4
-    v = 168 + v * 26 + noise(h, w, 1.2, 1.2, 13) * 9
-    return np.stack([v * 1.01, v * .985, v * .95], 2)
+def silver():
+    """银面的颜色：从深灰到亮灰，刻痕暗、受光面亮。"""
+    v = np.interp(np.linspace(0, 1, 4000), [0, .08, .25, .8, .95, 1], [40, 84, 132, 178, 214, 244])[None]
+    return np.stack([v * 1.01, v * .985, v * .95], 2).astype(np.float32)
 
 
 def page(version):
@@ -87,8 +84,9 @@ def page(version):
     # 标题
     tw, th = 480 * K, 150 * K
     big = wobble(text_mask((tw, th), [dict(text='猫爪船长', px=116 * K, base=122 * K, bold=2.4, x=2 * K, x2=478 * K)]), 1.4, 6, 5)
-    H, W = big.shape[0] // SS, big.shape[1] // SS
-    cov, c = emboss(big, silver(H, W), 4.6, 80, 120)
+    tone = silver()
+    cov, c = carve(big, tone, np.ones(tone.shape[:2], np.uint8), unit=19., bevel=4.6, depth=2.2)
+    H, W = cov.shape
     x, y = (w - W) // 2, 62 * K
     sh = np.zeros((h, w), np.float32); sh[y + 5 * K:y + 5 * K + H, x + 4 * K:x + 4 * K + W] = cov
     sh = cv2.GaussianBlur(sh, (0, 0), 4 * K)

@@ -2,8 +2,6 @@
 from gold import *
 
 
-
-
 def metal(rgb, box):
     """原标题里银色字面的遮罩（box 之外不算）。"""
     x1, y1, x2, y2 = box

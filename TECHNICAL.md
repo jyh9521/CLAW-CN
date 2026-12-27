@@ -50,8 +50,8 @@ python tools/draw_map.py
 python tools/draw_title.py
 python tools/draw_sign.py
 python tools/check_images.py
-python tools/draw_installer.py 0.9.1 build/installer
-python tools/build_installer.py 0.9.1
+python tools/draw_installer.py 0.9.2 build/installer
+python tools/build_installer.py 0.9.2
 ```
 
 标题的地图线条取自重画后的藏宝图，所以 `draw_map.py` 要先运行。`build_installer.py` 会运行安装测试，再把安装程序写到 `dist`。`python tools/review.py` 生成图片对照页，里面有原版画面，只在本机使用。
