@@ -1,0 +1,692 @@
+# resource=CLAW.exe context=窗口标题与版权 role=other
+Claw	猫爪船长
+CLAW	猫爪船长
+Copyright © 1997, Monolith Productions Inc.	版权所有 © 1997 Monolith Productions Inc.
+Alpha Version, Build %i, Monolith Productions Inc.	Alpha 版，构建号 %i，Monolith Productions Inc.
+# resource=CLAW.exe context=启动和运行错误 role=other
+Unable to set the game state.	无法设置游戏状态
+Unable to restore the game.	无法恢复游戏
+Unable to change to the level.	无法切换关卡
+Unable to set the video mode.	无法设置显示模式
+Unable to continue the game.	无法继续游戏
+Unable to continue game.	无法继续游戏
+Unable to initialize the game.	无法初始化游戏
+Unable to load the resource file.	无法载入资源文件
+This version of Claw is still locked.  Please contact Monolith Productions via email at ClawInfo@lith.com to unlock it.	此版本仍处于锁定状态，请发邮件至 ClawInfo@lith.com 联系 Monolith Productions 解锁。
+This version of Claw has expired.  Please contact Monolith Productions via email at ClawInfo@lith.com for a newer version.	此版本已过期，请发邮件至 ClawInfo@lith.com 向 Monolith Productions 索取新版本。
+The specified key is not correct.  Please contact Monolith Productions via email at ClawInfo@lith.com for the correct key to unlock this version.	密钥不正确，请发邮件至 ClawInfo@lith.com 向 Monolith Productions 索取正确的解锁密钥。
+This version of Claw is for registered alpha testers only and is still locked.  If you are a registered Claw alpha tester, please contact Monolith Productions via email at ClawInfo@lith.com to obtain your unlock information.	此版本仅供登记过的 Alpha 测试者使用，目前仍处于锁定状态。如果你是登记过的测试者，请发邮件至 ClawInfo@lith.com 向 Monolith Productions 索取解锁信息。
+Unable to load the truecolor resource file.	无法载入真彩色资源文件
+Unable to initialize the engine.	无法初始化引擎
+Can't initialize the sound manager.	无法初始化声音管理器
+Can't initialize DirectSound.	无法初始化 DirectSound
+Can't initialize DirectDraw.	无法初始化 DirectDraw
+Can't initialize the page manager.	无法初始化页面管理器
+Can't get the primary surface.  Is DirectX 5 properly installed?	无法取得主表面，请确认 DirectX 5 是否正确安装。
+Can't create the background page.	无法创建背景页面
+Can't create the work page.	无法创建工作页面
+Can't create the view page.	无法创建显示页面
+Unable to set the DirectDraw RGB format.	无法设置 DirectDraw 的 RGB 格式
+Unable to set the DirectDraw display mode.	无法设置 DirectDraw 显示模式
+Unable to get the DirectDraw capabilities.	无法取得 DirectDraw 性能信息
+Unable to set the DirectDraw cooperative level.	无法设置 DirectDraw 协作级别
+Unable to create the DirectDraw object.	无法创建 DirectDraw 对象
+Unable to change the color depth.	无法更改颜色深度
+Unable to access the Claw CD-ROM.	无法读取《猫爪船长》光盘
+Please insert the Claw CD-ROM into your drive.	请将《猫爪船长》光盘放入光驱
+Unable to connect to the game server.  Please return to the chat lobby and try again.	无法连接游戏服务器，请返回聊天大厅后重试。
+The .REZ file for the requested level was not found.	找不到所选关卡的 .REZ 文件
+CrazyHook.dll not found.	找不到 CrazyHook.dll
+Core function not found.	找不到核心函数
+Bad Level File	关卡文件已损坏
+Unable to find the 'Custom' directory!	找不到“Custom”文件夹！
+Unable to launch joystick applet	无法打开游戏控制器设置
+Runtime Error!\n\nProgram: %s	运行时错误！\n\n程序：%s
+# resource=CLAW.exe context=存档与关卡内提示 role=other
+Your game has been saved	游戏已保存
+Your game was not saved because you cheated!	你作弊了，游戏没有保存！
+Resolution is now %ix%ix%i	当前分辨率：%i×%i×%i
+Resolution is now 640x480x%i (default)	当前分辨率：640×480×%i（默认）
+Default Video Mode: 640x480	默认显示模式：640×480
+Low resolution mode: 320x200	低分辨率模式：320×200
+Unable to set low resolution mode	无法设置低分辨率模式
+%s is OFF	%s：关
+%s is ON	%s：开
+%s On	%s：开
+%s Off	%s：关
+# resource=CLAW.exe context=秘籍名称与提示 role=other
+Twin Sequential Turbo Mode	双倍连发模式
+Easy Mode	简单模式
+Wild, wacky stuff...	够疯，够怪……
+Bounce Counter	弹跳计数
+Long Range Attack Mode	远程攻击模式
+Back to normal...	恢复正常……
+Ready to slow things down?	准备好放慢节奏了吗？
+Time to speed things up!	该加速了！
+Just like my old TV!	跟我家那台老电视一样！
+Lightning sword rules...	闪电剑天下第一……
+Ice sword rules...	寒冰剑天下第一……
+Fire sword rules...	火焰剑天下第一……
+Strong Enemy Mode	强敌模式
+Those crazy developers...	那帮疯狂的开发者……
+Monolith Rulez...	Monolith 天下第一……
+Anti Death-Tile Mode	免疫死亡地块
+Infinite Lives Mode	无限生命数
+Brian L. Goble is a programming God!	Brian L. Goble 是编程之神！
+Elapsed Time Display	显示用时
+Background Plane Toggled	背景层已切换
+Middle Plane Toggled	中间层已切换
+Top Plane Toggled	前景层已切换
+Sticks and stones won't break my bones...	棍棒石头，伤不了我分毫……
+Now you see me...now you dont!	看得见我……看不见了！
+Super Throw Mode	超级投掷模式
+Frame Rate Display	显示帧率
+World Position Display	显示坐标
+Object Count Display	显示物件数
+Super Jump Mode	超级跳跃模式
+Moon Goodies Mode	月球宝物模式
+Full Dynamite	炸药全满
+Full Magic	魔法全满
+Full Health	生命全满
+Full Ammo	弹药全满
+Wimp Mode	软脚虾模式
+Roids Mode	大力士模式
+Back from the dead?	死而复生了？
+You're scaring me...	你吓到我了……
+Where did the sun go?	太阳去哪了？
+Me and my...	我和我的……
+Nothing to be scared about anymore...	没什么好怕的了……
+Nothing to be scared about anymore!	没什么好怕的了！
+This place is haunted!	这地方闹鬼！
+Now is the time at Monolith when we dance	Monolith 的跳舞时间到了
+Enemy Bounces = %i, Max Bounces = %i, Total Bounces = %i	弹跳敌人 = %i，最高弹跳 = %i，弹跳总数 = %i
+# resource=CLAW.exe context=多人模式死亡播报（接在玩家名后） role=other
+%s was capsized...	%s 翻船了……
+%s let out the mainsail...	%s 放开了主帆……
+%s is riding the dinghy...	%s 坐上了小舢板……
+%s is a pirate potroast!	%s 成了海盗炖肉！
+%s was keel hauled...	%s 被拖过了船底……
+%s got battened in the hatches	%s 被封进了舱口
+%s was fed to the sharks!	%s 喂了鲨鱼！
+%s was blown down...	%s 被轰倒了……
+%s went down with the ship...	%s 与船共沉……
+%s abandoned the ship...	%s 弃船了……
+%s swabbed the deck...	%s 擦甲板去了……
+%s got the boom...	%s 挨了帆杠一下……
+%s sunk the ship!	%s 把船弄沉了！
+%s walked the plank...	%s 走了跳板……
+%s bought the big one...	%s 栽了个大跟头……
+%s is visiting Davey Jones...	%s 去见戴维·琼斯了……
+%s is having a hard time...	%s 日子不好过……
+%s had a minor setback...	%s 受了点小挫折……
+%s is having problems...	%s 遇上麻烦了……
+%s hung from the yardarm...	%s 被吊上了帆桁……
+%s bought the farm...	%s 一命呜呼……
+%s took a turn for the worst...	%s 情况急转直下……
+%s is dead...	%s 死了……
+%s didn't quite make it...	%s 差点就成了……
+%s is now in kitty heaven...	%s 上了猫咪天堂……
+# resource=CLAW.exe context=菜单说明与存档项 role=other
+Return to Game	返回游戏
+Edit Players	编辑玩家
+The Ceremony	加冕
+We Meet Again	再度相逢
+Reunion	重逢
+Tiger Island	虎岛
+The Chase	追逐
+The Tavern	酒馆
+Out of the Woods	走出森林
+Escape	越狱
+Introduction	序幕
+Combined Cutscenes	完整过场
+Monolith Logo	Monolith 标志
+Edit Chat Macros	编辑聊天短语
+Save Point 1	存档点 1
+Save Point 2	存档点 2
+Check Point 1	检查点 1
+Check Point 2	检查点 2
+Level One	第一关
+Level Two	第二关
+Level Three	第三关
+Level Four	第四关
+Level Five	第五关
+Level Six	第六关
+Level Seven	第七关
+Level Eight	第八关
+Level Nine	第九关
+Level Ten	第十关
+Level Eleven	第十一关
+Level Twelve	第十二关
+Level Thirteen	第十三关
+Level Fourteen	第十四关
+Upload Scores	上传成绩
+Save Game	保存游戏
+Load Custom Level	载入自制关卡
+Load Game	载入游戏
+Replay Movies	重看过场
+Single Player	单人游戏
+Level %i	第 %i 关
+Level %i (Easy Mode)	第 %i 关（简单模式）
+%s (Easy Mode)	%s（简单模式）
+Info for %s	%s 的资料
+Level %d Stats	第 %d 关统计
+Level Stats	关卡统计
+Custom Level: %s	自制关卡：%s
+Yes	是
+No	否
+# resource=CLAW.exe context=成绩上传 role=other
+Scores have been uploaded!\nBrowse http://www.captainclaw.com to view the high scores.	成绩已上传！\n请访问 http://www.captainclaw.com 查看高分榜
+Unable to upload scores.\n\nPlease try again later.	无法上传成绩\n\n请稍后重试
+Unable to upload scores.\n\nTrying again...	无法上传成绩\n\n正在重试……
+Upload Scores for %s	上传 %s 的成绩
+Uploading, please wait...	正在上传，请稍候……
+Press ESC to cancel	按 ESC 取消
+Uploading scores to the Claw web site requires an active internet connection.  Are you sure you wish to continue?	向《猫爪船长》网站上传成绩需要联网，确定要继续吗？
+# resource=CLAW.exe context=对话框 role=other
+OK	确定
+Cancel	取消
+&Yes	是(&Y)
+&No	否(&N)
+Claw Pre-Release	猫爪船长 预发布版
+To obtain your unlock key, please contact Monolith Productions via email at: ClawInfo@lith.com.  Be sure to include the username and access code information below.	要获取解锁密钥，请发邮件至 ClawInfo@lith.com 联系 Monolith Productions，并附上下方的用户名和访问码。
+Username:	用户名：
+Access Code:	访问码：
+Key:	密钥：
+Unlock	解锁
+Enter your key below to unlock Claw:	请输入密钥以解锁游戏：
+Info	信息
+Expiration:	到期日：
+Defaults	默认
+Controller Configuration	操作设置
+Controller Configuration for %s	%s 的操作设置
+Disable Joystick	禁用手柄
+Jump:	跳跃：
+Hand Attack:	近身攻击：
+Projectile Attack:	远程攻击：
+Projectile Toggle:	切换远程武器：
+Throw:	举起/投掷：
+Pistol Attack:	手枪攻击：
+Magic Attack:	魔法攻击：
+Dynamite Attack:	炸药攻击：
+Special Attack:	特殊攻击：
+Move Left:	向左移动：
+Move Right:	向右移动：
+Climb Up:	向上攀爬：
+Crouch:	下蹲：
+Chat Macros	聊天短语
+Chat Macros for %s	%s 的聊天短语
+High Score:	最高分：
+Overall High Score:	总最高分：
+Player Info	玩家资料
+Magic:	魔法：
+Dynamite:	炸药：
+Ammo:	弹药：
+Health:	生命：
+Lives:	生命数：
+Score :	得分：
+Score:	得分：
+Saved:	存档：
+Name:	名字：
+Location:	地区：
+Email:	邮箱：
+Remove	删除
+New	新建
+<- New	<- 新建
+Current Player	当前玩家
+Current Player:	当前玩家：
+Players	玩家
+Select	选择
+Users	用户
+Current User:	当前用户：
+Player	玩家
+New Player	新玩家
+Remove Player	删除玩家
+Remove Player?  Are you sure?	确定要删除该玩家吗？
+Remove %s?  Are you sure?	确定要删除 %s 吗？
+Please enter text in all fields to create a new player	请填写所有栏目以创建新玩家
+Please enter your location.	请填写地区
+Please enter your name.	请填写名字
+Save as warp position	保存为传送点
+Enter Claw's new coordinates:	输入猫爪的新坐标：
+If you experience problems while Claw is playing the DVD movies, please switch your desktop video resolution to 640x480 with 256 colors.	如果播放 DVD 过场时出现问题，请将桌面分辨率改为 640×480、256 色。
+&Don't display this message in the future.	不再显示此消息(&D)
+ERROR:	错误：
+Claw - Joystick Calibration Warning	猫爪船长 - 手柄校准警告
+Launch &Claw	启动游戏(&C)
+Launch &Joystick Applet	打开控制器设置(&J)
+E&xit	退出(&X)
+Don't perform this test in the future	以后不再检测
+Warning - Your joystick may not be properly calibrated for use with Windows.	警告：手柄可能尚未在 Windows 中正确校准
+# resource=CLAW.exe context=联机竞速设置 role=other
+Custom...	自制……
+Most Treasure	宝物最多
+Fastest Time	用时最短
+Marathon:	马拉松：
+Marathon Treasure	马拉松寻宝
+Close game after session start	开始后关闭房间
+Disable curse powerups	禁用诅咒道具
+Server based game:	服务器模式：
+Session Name:	房间名：
+Max Players:	人数上限：
+Racing Goal:	竞速目标：
+Level:	关卡：
+Create Level Racing Session	创建关卡竞速房间
+to	至
+My IP Address:	本机 IP：
+&Start	开始(&S)
+&Abort	中止(&A)
+Session Start	房间准备
+Chat	聊天
+Send	发送
+Session:	房间：
+Options:	选项：
+Level Racing Results	关卡竞速结果
+&Host a New Session	创建新房间(&H)
+&Join an Existing Session	加入现有房间(&J)
+Select Session Type	选择联机方式
+Select Service Provider	选择连接方式
+&Join	加入(&J)
+&Create	创建(&C)
+Available Sessions:	可用房间：
+Creator:	创建者：
+Goal:	目标：
+Custom:	自制：
+Curses:	诅咒：
+Server:	服务器：
+Curses: No	诅咒：关
+Curses: Yes	诅咒：开
+%i (custom)	%i（自制）
+Marathon %i-%i	马拉松 %i-%i
+Level: %s	关卡：%s
+%i to %i	%i 至 %i
+# resource=CLAW.exe context=联机竞速播报 role=other
+Get as much treasure as possible!	尽可能多地收集宝物！
+Get to the end as fast as possible!	尽快抵达终点！
+Can't get marathon level from host!	无法从房主处取得马拉松关卡！
+The custom level file is invalid	自制关卡文件无效
+Custom level: %s, does not exist!	自制关卡 %s 不存在！
+Racing with %s	与 %s 竞速
+The game session has been terminated	本局游戏已结束
+Communication to the game session has been lost.	与本局游戏的连接已断开
+Warning - remote players not responding!	警告：其他玩家没有响应！
+%s reached the end of the level!	%s 抵达了终点！
+%s finished the last level	%s 完成了最后一关
+%i Racers Competed!	共 %i 人参赛！
+%i of %i Racers Have Finished!	%i/%i 人已完赛！
+All Racers Have Finished!	全员完赛！
+%s left the game	%s 离开了游戏
+The Claw Reflector is no longer serving the game!	《猫爪船长》中转服务器已停止服务！
+The game creator has closed this session.	房主已关闭房间
+Level #%i, does not exist!	第 %i 关不存在！
+%s is entering the game	%s 正在进入游戏
+You just cursed the other players!	你诅咒了其他玩家！
+The other player's were frozen!	其他玩家被冻住了！
+The other player's lost some treasure!	其他玩家损失了一些宝物！
+The other player's died instantly!	其他玩家当场毙命！
+The other player's lost some health!	其他玩家损失了一些生命！
+The other player's lost all their magic!	其他玩家失去了全部魔法！
+The other player's lost all their ammo!	其他玩家失去了全部弹药！
+%s just cursed you!	%s 诅咒了你！
+You have been frozen!	你被冻住了！
+You lost some treasure!	你损失了一些宝物！
+You lost all your health!	你失去了全部生命！
+You lost half your health!	你失去了一半生命！
+You lost all your magic!	你失去了全部魔法！
+You lost all your ammo!	你失去了全部弹药！
+%s is in the lead with %lu!	%s 以 %lu 领先！
+Racing with %s on custom level %i (%s)	与 %s 在自制关卡 %i（%s）竞速
+Racing with %s on level %i	与 %s 在第 %i 关竞速
+Invalid custom level file!	自制关卡文件无效！
+Invalid marathon starting level!	马拉松起始关卡无效！
+Invalid marathon ending level!	马拉松结束关卡无效！
+Invalid marathon levels!	马拉松关卡无效！
+%i Racers	%i 名选手
+1 Racer	1 名选手
+#%i: %s with %lu	第 %i 名：%s，%lu
+Time %s	时间 %s
+ERROR - Level CRC does not match the host's level!	错误：关卡校验值与房主不一致！
+Error: %s - %i	错误：%s - %i
+ERROR - Unable to create an Engage networking session	错误：无法创建 Engage 联机房间
+ERROR - Unable to initialize the Engage service provider	错误：无法初始化 Engage 联机服务
+ERROR - Unable to access the Engage service provider	错误：无法访问 Engage 联机服务
+DirectPlay is connecting to the server...please wait...	DirectPlay 正在连接服务器，请稍候……
+Starting the game without all players...	不等所有玩家，直接开始……
+All players have joined the game!	所有玩家都已加入！
+Waiting for %i players to join	正在等待 %i 名玩家加入
+Waiting for %i %s to join	正在等待 %1 名玩家加入
+# resource=CLAW.exe context=DirectPlay 错误 role=other
+An unknown application was specified.	指定的程序未知
+The interface parameter is invalid.	接口参数无效
+The application has not been started yet.	程序尚未启动
+Can't launch the application.	无法启动程序
+The connection to the session has been lost.	与房间的连接已断开
+The data buffer is too large to store.	数据缓冲区过大，无法保存。
+A player has lost the connection to the session.	有玩家与房间断开了连接
+The user canceled the connection process during a call to the IDirectPlay2::Open method.	用户取消了连接
+The requested function is not available at this time.	该功能目前不可用
+The operation could not be completed in the specified time.	操作超时
+The message buffer passed to the IDirectPlay2::Send method is larger than allowed.	要发送的消息超出长度限制
+There are no existing sessions for this game.	没有找到本游戏的房间
+There are no active players in the session.	房间内没有玩家
+No name server (host) could be found or created. A host must exist in order to create a player.	找不到房主，也无法创建房主，因此不能加入玩家。
+There are no messages to be received.	没有待接收的消息
+The DirectPlay message queue is full.	DirectPlay 消息队列已满
+No communication link was established.	未能建立连接
+The communication link underneath DirectPlay is not capable of this function.	当前连接方式不支持该功能
+The player ID is not recognized as a valid player ID for this game session.	玩家 ID 在本房间中无效
+The DirectPlay object pointer is invalid.	DirectPlay 对象指针无效
+The flags passed to this function are invalid.	函数标志无效
+An exception occurred when processing the request.	处理请求时发生异常
+The capabilities of the DirectPlay object have not been determined yet.	尚未取得 DirectPlay 对象的性能信息
+A new session cannot be created.	无法创建新房间
+A new player cannot be created.	无法创建新玩家
+A new group cannot be created.	无法创建新群组
+The player cannot be added to the session.	无法将玩家加入房间
+The supplied buffer is not large enough to contain the requested data.	缓冲区太小，放不下所需数据。
+The requested operation cannot be performed because there are existing active players.	房间内仍有玩家，无法执行该操作。
+The session is full or an incorrect password was supplied.	房间已满或密码错误
+This object is already initialized.	对象已初始化
+One or more of the parameters passed to the function are invalid.	函数参数无效
+There is insufficient memory to perform the requested operation.	内存不足，无法执行该操作。
+The function is not available in this implementation.	当前版本未提供该功能
+An undefined error condition occurred.	发生未定义的错误
+Unknown Error Code	未知错误代码
+Unknown Error Message	未知错误信息
+# resource=Assets/GAME/MODULES context=CrazyHook 秘籍与提示 role=other
+Zax37 is a programming god too!	Zax37 也是编程之神！
+Artur mode	Artur 模式
+Fly mode	飞行模式
+All hail the king!	国王万岁！
+Thanks for WapMap!	感谢 WapMap！
+Rects display	显示判定框
+More debug info	更多调试信息
+Less debug info	精简调试信息
+Debug text	调试文字
+HD Mode	高清模式
+No Block Mode	敌人不格挡模式
+Boris Mode	Boris 模式
+Pappy Mode	Pappy 模式
+Plasma sword rules...	等离子剑天下第一……
+Respawn point set	已设置重生点
+Health Bars Display	显示血条
+One HP Mode	一滴血模式
+Not all who wander are lost	浪迹者未必迷途
+No Double Jump Mode	禁用二段跳模式
+Double Jump Feedback display	显示二段跳反馈
+Debug Tiles	调试地块
+Your game has been saved!	游戏已保存！
+Can't save now!	现在不能保存！
+Quick save does not exist!	没有快速存档！
+Quick save activated!	已启用快速存档！
+Invalid aspect ratio. Defaulting to 4:3	宽高比无效，已改用 4:3。
+Plugin error	插件错误
+# resource=Assets/GAME/MODULES/game_custom_dlg context=自制关卡窗口 role=other
+Load...	载入……
+Play!	开始！
+Select level	选择关卡
+Search:	搜索：
+Load SP1	载入存档 1
+Load SP2	载入存档 2
+Showing all levels	显示全部关卡
+All	全部
+All levels	全部关卡
+Only recommended	仅推荐
+Only highly recommended	仅强力推荐
+Levels: %i	关卡：%i
+Status: Not Played	状态：未玩过
+Status: Played	状态：已玩过
+Status: Unknown	状态：未知
+Status: Completed, %s	状态：已完成 %s
+Created: %s, Size: %sKB	创建：%s，大小：%s KB
+Author: %s	作者：%s
+January %i, %i	%2 年 1 月 %1 日
+February %i, %i	%2 年 2 月 %1 日
+March %i, %i	%2 年 3 月 %1 日
+April %i, %i	%2 年 4 月 %1 日
+May %i, %i	%2 年 5 月 %1 日
+June %i, %i	%2 年 6 月 %1 日
+July %i, %i	%2 年 7 月 %1 日
+August %i, %i	%2 年 8 月 %1 日
+September %i, %i	%2 年 9 月 %1 日
+October %i, %i	%2 年 10 月 %1 日
+November %i, %i	%2 年 11 月 %1 日
+December %i, %i	%2 年 12 月 %1 日
+# resource=CAFTA_Modules context=CAFTA 设置菜单 role=other
+Graphics	画面
+Camera	镜头
+Difficulty	难度
+Keybinds	按键
+Patches	补丁
+Restore Defaults	恢复默认
+Confirm	确认
+Dismiss	忽略
+Open GitHub	打开 GitHub
+[X] %s	[X] %s
+[ ] %s	[ ] %s
+--- GRAPHICS & DISPLAY SETTINGS ---	--- 画面与显示设置 ---
+Show Health Bar	显示血条
+Show Health Details	显示生命数值
+Show Enemy Extra Details	显示敌人详细信息
+Darkness (wip)	黑暗效果（开发中）
+Show Tutorial Prompt	显示教学提示
+Show Boss Bar	显示首领血条
+Lighting Mode: %s  (click to cycle)	光照模式：%s（点击切换）
+Resolution: %s  (click to cycle)	分辨率：%s（点击切换）
+retro	复古
+dynamic	动态
+off	关
+Map Opacity: %s	地图不透明度：%s
+Map X: %s	地图 X：%s
+Map Y: %s	地图 Y：%s
+Enemy Bar Opacity: %s	敌人血条不透明度：%s
+Details Opacity: %s	生命数值不透明度：%s
+Boss Bar Opacity: %s	首领血条不透明度：%s
+--- CAMERA SETTINGS ---	--- 镜头设置 ---
+Camera module not available.	镜头模块不可用
+Improved Camera	改进镜头
+Look-Ahead (camera leads Claw)	前视（镜头领先于猫爪）
+Look-Ahead Distance: %s px	前视距离：%s 像素
+Idle Recenter: %s s	静止回中：%s 秒
+(idle time before the camera recenters on Claw, 0 = never)	（猫爪静止多久后镜头回到他身上，0 = 从不）
+Catch-Up on Very Fast Targets	高速移动时追赶
+Real-Time Smoothing (advanced)	实时平滑（高级）
+Smooth spring camera with a pixel-perfect finish.	弹性平滑镜头，停下时对齐像素。
+Off: the original game camera is used.	关闭：使用原版镜头
+--- GAMEPLAY DIFFICULTY ---	--- 游戏难度 ---
+Easy	简单
+Normal	普通
+Hard	困难
+Very Hard	非常困难
+Revengeance	复仇
+MpCultist	MpCultist
+%s (%sx)	%s（%s 倍）
+> %s (%sx)	> %s（%s 倍）
+Select a gameplay difficulty (not yet implemented)	选择游戏难度（尚未实现）
+--- KEYBINDINGS ---	--- 按键绑定 ---
+(Click a keybind to reassign)	（点击一项重新绑定）
+--- ENGINE KEYBINDINGS ---	--- 原版按键 ---
+--- CUSTOM KEYBINDINGS ---	--- 附加按键 ---
+[ Press any key... ]	[ 请按任意键…… ]
+[ Press any key / scroll... ]	[ 请按任意键或滚动滚轮…… ]
+SCROLLWHEEL	滚轮
+MOVE LEFT : %s	向左移动：%s
+MOVE RIGHT : %s	向右移动：%s
+MOVE UP : %s	向上移动：%s
+MOVE DOWN : %s	向下移动：%s
+JUMP : %s	跳跃：%s
+LIFT : %s	举起：%s
+PRIMARY ATTACK : %s	主攻击：%s
+SECONDARY ATTACK : %s	副攻击：%s
+SWITCH WEAPON : %s	切换武器：%s
+PISTOL : %s	手枪：%s
+MAGIC : %s	魔法：%s
+DYNAMITE : %s	炸药：%s
+SPECIAL : %s	特殊攻击：%s
+Custom Menu : %s	自定义菜单：%s
+Adrenaline : %s	肾上腺素：%s
+Rage : %s	狂怒：%s
+Dodge : %s	闪避：%s
+Heal : %s	治疗：%s
+Map : %s	地图：%s
+Inventory : %s	物品栏：%s
+Toggle Powerup Backward : %s	上一个强化道具：%s
+Trigger Powerup : %s	使用强化道具：%s
+Toggle Powerup Forward : %s	下一个强化道具：%s
+--- GAMEPLAY PATCHES ---	--- 玩法补丁 ---
+Gameplay patches are managed by the current CAFTA map.	玩法补丁由当前 CAFTA 地图控制
+Necklace patch	项链补丁
+(Requires game restart to apply changes)	（重启游戏后生效）
+Disable lift key combination	禁用举起组合键
+(Takes effect immediately; persists between levels)	（立即生效，换关后保留）
+Debug Console	调试控制台
+(Opens/closes the Windows console immediately)	（立即打开或关闭 Windows 控制台）
+Prevent Life Loss on Death	死亡时不扣生命数
+(Applies immediately; affects normal deaths and death tiles)	（立即生效，普通死亡和死亡地块均适用）
+--- IDLE VOICE LINE ---	--- 待机语音 ---
+Chance: %s	概率：%s
+(0% = disabled, 100% = original behavior)	（0% = 关闭，100% = 与原版相同）
+Some patches modify executable code and cannot be	部分补丁会修改程序代码，游戏过程中
+safely enabled or disabled during an active session.	无法安全地启用或关闭
+Restore Graphics Defaults	恢复画面默认设置
+Restore Camera Defaults	恢复镜头默认设置
+Restore Difficulty Defaults	恢复难度默认设置
+Restore Patches Defaults	恢复补丁默认设置
+Restore Keybind Defaults	恢复按键默认设置
+Restore all graphics settings to their defaults?	要将所有画面设置恢复为默认值吗？
+This will overwrite your current graphics settings.	当前的画面设置将被覆盖
+The resolution changes immediately.	分辨率会立即改变
+Restore all camera settings to their defaults?	要将所有镜头设置恢复为默认值吗？
+This will overwrite your current camera settings.	当前的镜头设置将被覆盖
+The camera mode changes immediately.	镜头模式会立即改变
+Restore the gameplay difficulty to its default?	要将游戏难度恢复为默认值吗？
+This will overwrite your current difficulty setting.	当前的难度设置将被覆盖
+Restore original engine and custom keybindings?	要恢复原版按键和附加按键吗？
+This will overwrite all current key assignments.	当前所有按键绑定将被覆盖
+Engine controls apply immediately.	原版按键会立即生效
+[!] Press %s to open custom menu	[!] 按 %s 打开自定义菜单
+CAFTA ADDON UPDATE CHECKER	CAFTA 插件更新检查
+Unable to reach the update server.	无法连接更新服务器
+Will retry when the next level starts.	下一关开始时会重试
+Version %s is available.	新版本 %s 已发布
+GitHub could not be opened. Please retry.	无法打开 GitHub，请重试。
+Installed version: %s	当前版本：%s
+# resource=CAFTA_Modules/CAFullMap.lua context=CAFTA 全屏地图 role=other
+MAP LEGEND  [+]	图例  [+]
+[click to hide]	[点击隐藏]
+MAP CONTROLS	地图操作
+TERRAIN COLORS	地形颜色
+MAP MARKERS	地图标记
+Open / close map: %s	打开/关闭地图：%s
+Scroll Wheel: zoom	滚轮：缩放
+LMB drag / Arrows: pan	左键拖动/方向键：平移
+Home: center on Claw	Home：回到猫爪
+Double-click: set / move X	双击：设置/移动 X
+Backspace/Del: clear X	Backspace/Del：清除 X
+Solid	实心
+Ground	地面
+Climb	可攀爬
+Death	致命
+Empty	空白
+Checkpoint	检查点
+Super Checkpoint	超级检查点
+Special Powerup	特殊强化道具
+Destination (X)	目的地（X）
+%i meters	%i 米
+# resource=CAFTA_Modules/PROCESS/CAProcess_Boss.lua context=首领血条名字 role=other
+BOSS	首领
+LE RAUXE	勒劳克斯
+KATHERINE	凯瑟琳
+WOLVINGTON	沃尔文顿
+GABRIEL	加布里埃尔
+MARROW	马罗
+AQUATIS	阿奎提斯
+RED TAIL	红尾
+OMAR	奥马尔
+# resource=Custom context=自制关卡包里的提示 role=other
+The other players have been teleported back!	其他玩家被传送回去了！
+The other players lost all their dynamite!	其他玩家失去了全部炸药！
+You have been teleported back!	你被传送回去了！
+You lost all your dynamite!	你失去了全部炸药！
+1. TOO BAD! You lose 100000 points!	1. 真倒霉！你失去 100000 分！
+2. Mana Drain! You lose half of your magic!	2. 魔力流失！你失去一半魔法！
+3. Call the ambulance! You lose 50% of your HP!	3. 快叫救护车！你失去 50% 生命！
+4. Unlucky. You are about to be visited by an Arcane Thief.	4. 不走运，奥术窃贼马上要来拜访你了。
+5. Unlucky. You are inflicted with Unnatural Hunger.	5. 不走运，你染上了“异常饥饿”。
+6. Neutral. You win a coin.	6. 不好不坏，赢得一枚硬币。
+7.1. Congrats! You get fully healed!	7.1. 恭喜！你的生命全满了！
+7.2. Congrats! You win a lifetime supply of dynamite!	7.2. 恭喜！你赢得一辈子也用不完的炸药！
+7.3. Congrats! You win extra ammo!	7.3. 恭喜！你赢得额外弹药！
+7.4. Congrats! You feel surge of magic!	7.4. 恭喜！你感到魔力涌动！
+8. TUCA DONKA! In the next 4 minutes and 11 seconds you are virtually immortal and your luck is increased! Just don't try to swim.	8. TUCA DONKA！接下来的 4 分 11 秒里你几乎不死，运气也会变好！只是别下水游泳
+9. PANIC TIME! You win a catnip!	9. 疯狂时刻！你赢得一份猫薄荷！
+10. BIG WIN! You win 100000 points!	10. 大奖！你赢得 100000 分！
+A sudden and unnatural hunger consumes you.	一阵突如其来的异常饥饿吞噬了你
+Achievement unlocked	成就已解锁
+All negative curse effects have been cleansed.	所有负面诅咒效果已清除
+Ambush? Again?!	埋伏？又来？！
+Another button?!	又一个按钮？！
+Anti-cheat system for the Hardcore mode	硬核模式反作弊系统
+Are you kidding me?	你在逗我吗？
+Baby mode	宝宝模式
+Beautiful death path.	美丽的死亡之路
+Congratulations! You have found a first secret.	恭喜！你找到了第一个秘密
+Congratulations! You have found a second secret.	恭喜！你找到了第二个秘密
+Congratulations! You have found a third secret.	恭喜！你找到了第三个秘密
+Congratulations! You have found a fourth secret.	恭喜！你找到了第四个秘密
+Congratulations! You have unlocked an easter egg.	恭喜！你解锁了一个彩蛋
+DMG Taken	受到伤害
+DO NOT CHEAT	禁止作弊
+Ehmm, Earthquake?!	呃，地震了？！
+Ekhm.	咳咳
+Expert mode	专家模式
+Find the coin ;)	找到那枚硬币 ;)
+First launch detected. We will auto-select background quality based on your PC performance.	检测到首次运行，将根据电脑性能自动选择背景画质。
+Haha! You found me too late!	哈哈！你找到我太晚啦！
+Hidden platform?!	隐藏平台？！
+Hmm..?	嗯……？
+Hmmm... Terraria reference	嗯……这是在致敬《泰拉瑞亚》
+It's a trap!	有陷阱！
+JACKPOT! You win 1 million points!	头奖！你赢得 100 万分！
+Location unlocked	地点已解锁
+Mhmm	嗯哼
+Multiplayer checkpoint reached	已到达多人检查点
+Nice!	漂亮！
+No way!	不会吧！
+Normal mode	普通模式
+Nothing	什么都没有
+OMG!	天哪！
+Ochh!	哎哟！
+Ochhh!	哎哟喂！
+Oh my...	我的天……
+Prehistorik2 Mode	Prehistorik 2 模式
+Regardless, you can change background quality using F2, F3, or F4 keys.	你也可以随时按 F2、F3 或 F4 更改背景画质。
+Secret Found!	发现秘密！
+Something is following you.	有东西在跟着你
+Suddenly, your dynamite spontaneously ignites!	你的炸药突然自己点着了！
+That was a decoy!	那是个诱饵！
+The game was not saved, because you cheated!	你作弊了，游戏没有保存！
+The other players are being haunted by Treasure Thief!	其他玩家被宝物窃贼缠上了！
+The other players have some of their dynamite ignited!	其他玩家的部分炸药被点着了！
+The other players now use a Bootleg Sword!	其他玩家的剑变成了山寨货！
+The other players turned into Michael Jackson!	其他玩家变成了迈克尔·杰克逊！
+The other players were ambushed by crabs!	其他玩家遭到螃蟹伏击！
+The other players were forced to make a Blood Vow!	其他玩家被迫立下血誓！
+The other players were inflicted with Unnatural Hunger!	其他玩家染上了“异常饥饿”！
+Tiger Docks?!	猛虎码头？！
+Uhm.	呃
+Weird.	真怪
+What a cheater!!!	作弊鬼！！！
+What the..?	搞什么……？
+What was that? Button?	那是什么？按钮？
+Who is gonna hit the jackpot? Let's gamble!	谁会中头奖？来赌一把！
+Who is gonna hit the jackpot?	谁会中头奖？
+Woe, crabs be upon ye!	灾祸临头，螃蟹来袭！
+Yes! The 13th curse! I will need that later!	好！第 13 个诅咒！待会儿用得上！
+You are kidding me?!	你在逗我吧？！
+You feel sudden urge to moonwalk.	你突然很想跳太空步
+You pay with your HP to use ranged weapons, but heal on accurate hits!	使用远程武器会消耗生命，命中则会恢复！
+Your framerate is above recommended 60 FPS.	帧率高于建议的 60 FPS
+Your framerate is lower than recommended 60 FPS. Disabling custom background.	帧率低于建议的 60 FPS，已关闭自定义背景。
+Your framerate is lower than recommended 60 FPS. Reducing background quality.	帧率低于建议的 60 FPS，已降低背景画质。
+Your framerate is within recommended 60 FPS.	帧率达到建议的 60 FPS
+Your sword was replaced by a cheap knockoff. At least it's a bit magical.	你的剑被换成了廉价仿品，好歹还带点魔力。

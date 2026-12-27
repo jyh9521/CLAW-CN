@@ -1,0 +1,240 @@
+# 音效路径（Assets 下，去掉 SOUNDS 和扩展名）	原文	译文
+CLAW/1001	Ha ha! Take that!	哈哈！吃我这招！
+CLAW/1002	Magic Claw!	魔法爪！
+CLAW/1003	Eat lead!	吃枪子吧！
+CLAW/1004A	Scallywag!	无赖！
+CLAW/1004B	Scallywag!	无赖！
+CLAW/1007A	Landlubber!	旱鸭子！
+CLAW/1007B	Landlubber!	旱鸭子！
+CLAW/1009	Chew on this!	尝尝这个！
+CLAW/1010	Chew on that!	好好尝尝！
+CLAW/1021	Whoa!	哇！
+CLAW/1054	Don't waste my time.	别浪费我的时间。
+CLAW/1055	Mirror, mirror on the wall, who's the handsomest cat of all?	魔镜啊魔镜，谁是世上最帅的猫？
+CLAW/1056	Hello! I'm in the middle of an adventure here!	喂！我正冒险到一半呢！
+CLAW/1057	I don't have all day.	我可没有一整天的时间。
+CLAW/1058	Excuse me, I have some place to go.	不好意思，我还有地方要去。
+CLAW/1062	Not this cat, Jack.	本猫可不吃这套，老兄。
+CLAW/1110001	Yes! Fire Sword!	好！火焰剑！
+CLAW/1110012	Ha-ha! Frost Sword!	哈哈！寒冰剑！
+CLAW/1110022	Haha! Lightning Sword!	哈哈！闪电剑！
+CLAW/1110035	Hello!	喂！
+CLAW/1110037	I'm not getting any younger!	我都等老了！
+CLAW/1110038	At least bring me something back from the kitchen.	至少从厨房给我带点吃的回来。
+CLAW/1110043	I'm growing impatient.	我快没耐心了。
+CLAW/1110045	I'm waiting.	我等着呢。
+CLAW/1110056	The gems won't find themselves!	宝石可不会自己跑出来！
+CLAW/1110057	The amulet awaits.	护符还在等着呢。
+CLAW/1110058	Touché!	正中！
+CLAW/1110059	Weakling!	软脚虾！
+CLAW/1110063	Yes!	好！
+CLAW/1110064	Yes!	好！
+GAME/CURSE1	Freeze Curse.	冰冻诅咒！
+GAME/CURSE2	Magic Curse.	魔法诅咒！
+GAME/CURSE3	Ammunition Curse.	弹药诅咒！
+GAME/CURSE4	Treasure Curse!	宝物诅咒！
+GAME/CURSE5	Death Curse!	死亡诅咒！
+GAME/CURSE6	Health Curse.	生命诅咒！
+LEVEL1/OFFICER/00340017	What? Put me down! What are you doing here? Leave me alone!	什么？放我下来！你在这里干什么？别碰我！
+LEVEL1/OFFICER/00340018	I am an officer! Put me down!	我可是军官！放我下来！
+LEVEL1/OFFICER/00340024	En garde!	接招！
+LEVEL1/OFFICER/00340027	Ha! Touché!	哈！正中！
+LEVEL1/TRIGGER/1000	Yum. Looks yummy.	嗯，看起来真好吃。
+LEVEL1/TRIGGER/1004	Meh, this'll be tough.	唉，这可不好办。
+LEVEL1/TRIGGER/1005	This looks challenging.	看来有点难度。
+LEVEL1/TRIGGER/1006	Phew, that was close.	呼，好险。
+LEVEL1/TRIGGER/1007	There's got to be a way out.	一定有办法出去。
+LEVEL1/TRIGGER/1040	Meh, this is a minor nuisance.	哼，小麻烦而已。
+LEVEL1/TRIGGER/1052	Pointless exercise.	白费力气。
+LEVEL1/TRIGGER/1053	Waste of time.	浪费时间。
+LEVEL1/TRIGGER/1060	I don't have all day to run around in circles!	我可没有一整天的时间兜圈子！
+LEVEL1/TRIGGER/DEATHTRAP	What a deathtrap.	真是个死亡陷阱。
+LEVEL1/TRIGGER/SMELLGOLD	Ooh, is that gold I smell?	哦，我闻到的是金子吗？
+LEVEL1/TRIGGER/SOFARSOGOOD	So far, so good.	到目前为止还算顺利。
+LEVEL1/TRIGGER/TIMING	This will take perfect timing.	时机必须把握得刚刚好。
+LEVEL2/STAGING/CLAW	It's payback time, Le Rauxe!	该算账了，勒劳克斯！
+LEVEL2/STAGING/ENEMY	Captain Nathaniel J. Claw.	纳撒尼尔·J·猫爪船长。
+LEVEL2/DEFEAT	Defeat Le Rauxe!	击败勒劳克斯！
+LEVEL3/CUTTHROAT/00350003	Excuse me.	不好意思。
+LEVEL3/CUTTHROAT/00350013	Hey, you there!	嘿，那边的！
+LEVEL3/CUTTHROAT/00350017	Aw, wise guy!	哟，挺机灵啊！
+LEVEL3/ROBBERTHIEF/00360014	Hey, hey, I don't think so!	嘿嘿，没门！
+LEVEL3/TRIGGER/1012	Is there no end to this forest?	这森林就没有尽头吗？
+LEVEL4/KATHERINE/00470015	You're rusty, Claw!	你生疏了，猫爪！
+LEVEL4/KATHERINE/00470018	Oh, I'm so, so pretty.	哦，我真是太美了。
+LEVEL4/STAGING/CLAW	We meet again, Katherine.	又见面了，凯瑟琳。
+LEVEL4/STAGING/ENEMY	Captain Claw.	猫爪船长。
+LEVEL4/DEFEAT	Defeat Katherine!	击败凯瑟琳！
+LEVEL5/TOWNGUARD/00370009	Everything's in order here.	这里一切正常。
+LEVEL5/TOWNGUARD/00370019	Prepare to die!	受死吧！
+LEVEL5/TOWNGUARD/00370021	Aha, you old rascal!	啊哈，你这老滑头！
+LEVEL5/TOWNGUARD/00370027	Stop this foolishness at once!	别胡闹了，马上住手！
+LEVEL5/TOWNGUARD/00390002	Captain Claw!	猫爪船长！
+LEVEL5/TOWNGUARD/00390011	Oh, don't throw me!	哦，别扔我！
+LEVEL5/TOWNGUARD/00390028	Varmint!	坏蛋！
+LEVEL5/TOWNGUARD/00390034	You're not so tough.	你也没多厉害嘛。
+LEVEL5/TRIGGER/1110020	Bloody birds.	该死的鸟。
+LEVEL5/TRIGGER/HAWKER1	Will work for catnip!	给猫薄荷就干活！
+LEVEL5/TRIGGER/HAWKER3	Dog biscuits! One gold piece! Benefit the blind!	狗饼干！一枚金币！为盲人募捐！
+LEVEL5/TRIGGER/HAWKER4	Fresh cod, right off the boat! Dungeness halibut! Fresh trout, catch of the day!	刚下船的新鲜鳕鱼！大比目鱼！新鲜鳟鱼，今日现捕！
+LEVEL5/TRIGGER/HAWKER5	Get your fresh seafood! Fresh seafood right off the boat!	来买新鲜海鲜！刚下船的新鲜海鲜！
+LEVEL6/STAGING/CLAW	Your men need more training, Wolvington.	你的手下还得多练练，沃尔文顿。
+LEVEL6/STAGING/ENEMY	I expected we would be together, Claw!	我就料到我们会再碰面，猫爪！
+LEVEL6/WOLVINGTON/00880003	I curse you, Claw!	我诅咒你，猫爪！
+LEVEL6/WOLVINGTON/00880007	Put me down at once!	马上放我下来！
+LEVEL6/DEFEAT	Defeat Wolvington!	击败沃尔文顿！
+LEVEL7/AMBIENT/PIRATESONG2	Yo-ho-ho, blow the man down!	♪ 哟嗬嗬，把他吹倒！ ♪
+LEVEL7/AMBIENT/PIRATESONG3	Yo-ho-ho-ho, a pirate's life for me!	♪ 哟嗬嗬嗬，海盗生活最适合我！ ♪
+LEVEL8/GABRIEL/00400010	I'm dying! I'm dead!	我要死了！我死了！
+LEVEL8/GABRIEL/00400011	Go get him!	去抓住他！
+LEVEL8/GABRIEL/00400012	Go get him.	去抓住他。
+LEVEL8/GABRIEL/00400016	I don't think so.	没门。
+LEVEL8/GABRIEL/00400017	I don't think so.	没门。
+LEVEL8/GABRIEL/00400022	You there, on your feet.	那边的，站起来。
+LEVEL8/GABRIEL/00400028	Take this!	接招！
+LEVEL8/GABRIEL/00400029	Take that, will you?	尝尝这个怎么样？
+LEVEL8/GABRIEL/00400030	I think not.	我看不行。
+LEVEL8/STAGING/CLAW	Give my regards to Red Tail!	替我向红尾问好！
+LEVEL8/STAGING/ENEMY	Aha! The soon-to-be deceased Captain Claw.	啊哈！马上就要没命的猫爪船长。
+LEVEL8/TRIGGER/1018	Where's his ship?	他的船在哪？
+LEVEL8/TRIGGER/1020	Ah, Red Tail's men. I must be close.	啊，红尾的手下。看来不远了。
+LEVEL8/TRIGGER/1051	I don't think that will help him.	我看那可帮不了他。
+LEVEL8/TRIGGER/PIRATESONG1	24 bottles of beer on the wall, 24 bottles of beer!	♪ 墙上有 24 瓶啤酒，24 瓶啤酒！ ♪
+LEVEL8/DEFEAT	Defeat Gabriel!	击败加布里埃尔！
+LEVEL9/TRIGGER/SKULL1	Dead cats tell no tales.	死猫不会泄密。
+LEVEL9/TRIGGER/SKULL2	Curiosity killed the cat.	好奇害死猫。
+LEVEL9/TRIGGER/SKULL3	Beware of Joseph Marrow.	当心约瑟夫·马罗。
+LEVEL10/CRAZYHOOK/00420002	Bloodthirsty fleas, all of you.	你们都是吸血的跳蚤。
+LEVEL10/CRAZYHOOK/00420003	I can't scratch with this hook.	这钩子没法挠痒。
+LEVEL10/CRAZYHOOK/00420004	Your hands are cold.	你的手好凉。
+LEVEL10/CRAZYHOOK/00420015	Not even close, partner.	差远了，伙计。
+LEVEL10/CRAZYHOOK/00420016	Put me down, it hurts.	放我下来，疼。
+LEVEL10/CRAZYHOOK/00420021	More vermin.	又来一只害虫。
+LEVEL10/MARROW/00430000	Captain Claw, now you'll receive what's coming to you.	猫爪船长，你的报应来了。
+LEVEL10/MARROW/00430006	Go get him, Beaky.	去抓住他，尖嘴。
+LEVEL10/MARROW/00430010	It's nothing personal, Nathaniel.	别往心里去，纳撒尼尔。
+LEVEL10/MARROW/00430015	That's not the Claw I remember!	这可不是我记得的猫爪！
+LEVEL10/PEGLEG/00410001	Aha! Captain Claw!	啊哈！猫爪船长！
+LEVEL10/PEGLEG/00410002	Ooh, Captain Claw!	哦，猫爪船长！
+LEVEL10/PEGLEG/00410003	No!	不！
+LEVEL10/PEGLEG/00410005	Eat lead, will ya?	吃枪子吧！
+LEVEL10/PEGLEG/00410009	I'm too old for this.	我年纪大了，干不动了。
+LEVEL10/PEGLEG/00410011	Now you're gonna get it!	这下有你好看的！
+LEVEL10/PEGLEG/00410015	Ugh! Put me down!	呃！放我下来！
+LEVEL10/PEGLEG/00410016	But, dude, I've only got one leg!	老兄，我可只有一条腿！
+LEVEL10/PEGLEG/00410017	Put me down!	放我下来！
+LEVEL10/STAGING/CLAW	Prepare for a watery grave, Marrow!	准备葬身大海吧，马罗！
+LEVEL10/TRIGGER/1013	I'm getting close, I can feel it!	快到了，我感觉得到！
+LEVEL10/TRIGGER/1023	Cowards!	懦夫！
+LEVEL10/TRIGGER/1024	Ah, these aren't real pirates!	啊，这些算不上真正的海盗！
+LEVEL10/TRIGGER/1026	Ugh, pirate dabblers.	呸，半吊子海盗。
+LEVEL10/TRIGGER/1027	Don't they know who I am?	他们不知道我是谁吗？
+LEVEL10/TRIGGER/1028	Show some respect, will you?	放尊重点，行不行？
+LEVEL10/TRIGGER/1029	Where's my crew?	我的船员在哪？
+LEVEL10/TRIGGER/1061	I don't need any more exercise.	我可不想再锻炼了。
+LEVEL10/TRIGGER/ONESHOT	I've only got one shot at this.	机会只有一次。
+LEVEL10/TRIGGER/PATHNOTONMAP	This path isn't on the map.	地图上没有这条路。
+LEVEL10/DEFEAT	Defeat Marrow!	击败马罗！
+LEVEL11/MERCAT/00440000	Gosh, I'm handsome.	天哪，我真帅。
+LEVEL11/MERCAT/00440001	Ahem, yes, well, hello.	咳咳，嗯，你好。
+LEVEL11/MERCAT/00440002	Intruder!	有入侵者！
+LEVEL11/MERCAT/00440003	Halt there, you!	站住！
+LEVEL11/MERCAT/00440004	Prepare to die.	受死吧。
+LEVEL11/MERCAT/00440007	Don't think so.	没门。
+LEVEL11/MERCAT/00440009	Amateur.	业余。
+LEVEL11/MERCAT/00440013	Ouch.	哎哟。
+LEVEL11/MERCAT/00440014	I seem to be deceased.	我好像已经死了。
+LEVEL11/MERCAT/00440015	Well, I'm no longer among the living, am I?	这么说，我已经不在人世了？
+LEVEL11/SIREN/00460007	Intruder!	有入侵者！
+LEVEL11/SIREN/00980002	Hey, big boy.	嘿，大块头。
+LEVEL11/SIREN/00980003	No, put me down!	不，放我下来！
+LEVEL11/TRIGGER/1003	Doesn't look fresh.	看起来不太新鲜。
+LEVEL11/TRIGGER/1014	Wow, I've never seen anything like this before.	哇，我从没见过这样的东西。
+LEVEL11/TRIGGER/1030	Hmm, what are these creatures?	嗯，这些是什么生物？
+LEVEL11/TRIGGER/1031	What in the world?	这到底是什么？
+LEVEL11/TRIGGER/1032	I must be catnapping.	我一定是在打盹做梦。
+LEVEL11/TRIGGER/1033	No.	不。
+LEVEL11/TRIGGER/1034	My eyes deceive me.	我一定是看花眼了。
+LEVEL11/TRIGGER/1038	These do not look tasty.	这些看起来可不好吃。
+LEVEL11/TRIGGER/1044	I'll have to fight my way out of this one.	这次得杀出一条路了。
+LEVEL11/TRIGGER/1045	Ah, this will take some careful strategy.	啊，这得好好盘算一下。
+LEVEL12/STAGING/CLAW	Looks like I'll need the heavy artillery.	看来得用上重火力了。
+LEVEL12/TRIGGER/1001	Mm-hmm. Sounds tasty.	嗯，听起来很好吃。
+LEVEL12/TRIGGER/1002	No time to eat now.	现在没时间吃东西。
+LEVEL12/TRIGGER/1010	They'll never get me!	他们休想抓到我！
+LEVEL12/TRIGGER/1011	They'll never catch me!	他们永远抓不住我！
+LEVEL12/TRIGGER/1015	Ugh! What a putrid odor!	呕！真是恶臭！
+LEVEL12/TRIGGER/1016	Something stinks!	有什么东西好臭！
+LEVEL12/TRIGGER/1017	Phew, what a marvel of engineering.	呼，真是工程奇迹。
+LEVEL12/TRIGGER/1021	Where's that rascal?	那个坏蛋在哪？
+LEVEL12/TRIGGER/1022	Ugh, this looks familiar.	呃，这里好眼熟。
+LEVEL12/TRIGGER/1025	Pirate pretenders.	冒牌海盗。
+LEVEL12/TRIGGER/1035	Phew, what a strange place.	呼，真是个怪地方。
+LEVEL12/TRIGGER/1043	Finally, a worthy opponent!	终于来了个像样的对手！
+LEVEL12/TRIGGER/1049	I wonder how old these statues are. Oh well.	不知道这些雕像有多久了。算了。
+LEVEL12/TRIGGER/1050	This must be someone important.	这一定是个大人物。
+LEVEL12/TRIGGER/1110013	How do I get out of here?	我该怎么出去？
+LEVEL12/TRIGGER/1110019	Dead end.	死路。
+LEVEL12/DEFEAT	Defeat Aquatis!	击败阿奎提斯！
+LEVEL13/BEARSAILOR/00380000	Come here, you!	你给我过来！
+LEVEL13/BEARSAILOR/00380007	I don't like you.	我不喜欢你。
+LEVEL13/BEARSAILOR/00380015	I'm hungry.	我饿了。
+LEVEL13/BEARSAILOR/00380018	Something itches. I can't get to it. Can you help me?	有个地方好痒，我够不着，你能帮我挠挠吗？
+LEVEL13/BEARSAILOR/00380019	Oh, has anybody seen my pet rat?	哦，有人看见我的宠物老鼠吗？
+LEVEL13/BEARSAILOR/00380020	No, put me down!	不，放我下来！
+LEVEL13/BEARSAILOR/00380023	I'm too heavy for you! Just put me down!	我太重了！快放我下来！
+LEVEL13/REDTAIL/01040001	Come forth!	现身吧！
+LEVEL13/REDTAIL/01040004	Having trouble, Claw?	遇到麻烦了，猫爪？
+LEVEL13/REDTAIL/01040012	I summon the winds.	我召唤狂风。
+LEVEL13/REDTAIL/01040020	Western winds, come forth!	西风，现身吧！
+LEVEL13/REDTAIL/01040021	You were a worthy opponent, Claw.	你是个值得尊敬的对手，猫爪。
+LEVEL13/REDTAIL/01040022	You will go no further.	你到此为止了。
+LEVEL13/REDTAIL/01040023	You will never see the light of day.	你再也见不到天日了。
+LEVEL13/REDTAIL/01040025	You'll never get the amulet!	你永远得不到护符！
+LEVEL13/REDTAILPIRATE/00490001	Captain Claw!	猫爪船长！
+LEVEL13/REDTAILPIRATE/00490008	I expected more out of you.	我还以为你更厉害。
+LEVEL13/REDTAILPIRATE/00490010	Oh no! Oh no! Oh no!	糟了！糟了！糟了！
+LEVEL13/REDTAILPIRATE/00490011	Oh, no, no, no, no, no!	哦，不不不不不！
+LEVEL13/REDTAILPIRATE/00490014	Pathetic.	真可悲。
+LEVEL13/REDTAILPIRATE/00490016	Prepare yourself, pirate!	准备好吧，海盗！
+LEVEL13/REDTAILPIRATE/00490018	Put me down, I'm afraid of heights!	放我下来，我恐高！
+LEVEL13/REDTAILPIRATE/00490019	Ah, there you are!	啊，原来你在这！
+LEVEL13/REDTAILPIRATE/00490021	Take that!	吃我这招！
+LEVEL13/REDTAILPIRATE/00490022	Take that!	吃我这招！
+LEVEL13/REDTAILPIRATE/00490028	You're not so tough.	你也没多厉害嘛。
+LEVEL13/STAGING/CLAW	Hand over the gems, Red Tail.	把宝石交出来，红尾。
+LEVEL13/STAGING/ENEMY	I had a feeling that you would catch up to me.	我就觉得你会追上来。
+LEVEL13/TRIGGER/1019	Grr, I can smell your red tail.	呜，我能闻到你那条红尾巴。
+LEVEL13/TRIGGER/1047	I know Red Tail has some gems!	我知道红尾手里有几颗宝石！
+LEVEL13/DEFEAT	Defeat Red Tail!	击败红尾！
+LEVEL14/OMAR/00520008	I am constant as the northern star.	我坚定如北极星。
+LEVEL14/OMAR/00520014	To be or not to be, that is the question.	生存还是毁灭，这是个问题。
+LEVEL14/OMAR/00520015	Whether it is nobler in the mind to suffer the slings and arrows of outrageous fortune,	是默然忍受命运暴虐的毒箭，这样更为高贵，还是……
+LEVEL14/OMAR/THENFALL	Then fall, Omar!	那就倒下吧，奥马尔！
+LEVEL14/STAGING/CLAW	Now I'll prove I'm the true champion.	现在我要证明，我才是真正的勇者。
+LEVEL14/TIGERGUARD/00510000	Oh, dear God, your hands are cold.	哦，天哪，你的手好凉。
+LEVEL14/TIGERGUARD/00510004	Die, foreigner!	去死吧，外来者！
+LEVEL14/TIGERGUARD/00510006	Die, intruder!	去死吧，入侵者！
+LEVEL14/TIGERGUARD/00510012	Honor the princess.	向公主致敬。
+LEVEL14/TIGERGUARD/00510013	I must protect.	我必须守护。
+LEVEL14/TIGERGUARD/00510018	Protect the amulet.	守护护符。
+LEVEL14/TIGERGUARD/00510020	If you don't put me down, you'll regret it later.	你不放我下来，以后会后悔的。
+LEVEL14/TIGERGUARD/00510025	Stop, foreigner!	站住，外来者！
+LEVEL14/TIGERGUARD/00510028	You're no challenge.	你根本不是对手。
+LEVEL14/TIGERGUARD/00510029	You will die here.	你会死在这里。
+LEVEL14/TRIGGER/1048	Only one more gem left.	只剩最后一颗宝石了。
+LEVEL14/DEFEAT	Defeat Omar!	击败奥马尔！
+STATES/BOOTY/CLAW/1110002	Thanks to Red Tail, there's only one gem left!	多亏了红尾，只剩一颗宝石了！
+STATES/BOOTY/CLAW/1110003	The final gem! The amulet is mine!	最后一颗宝石！护符是我的了！
+STATES/BOOTY/CLAW/1110004	A drawing of the amulet. Now to finally escape from this prison and collect all of the nine gems.	护符的图样。现在该逃出这座监狱，集齐九颗宝石了。
+STATES/BOOTY/CLAW/1110005	Ah, the town in the letter. But I'll need to find my way out of the woods first.	啊，信里提到的镇子。不过得先走出这片森林。
+STATES/BOOTY/CLAW/1110006	The shipyard could have some answers, if I could just get out of this town.	造船厂里也许有线索，但得先离开这个镇子。
+STATES/BOOTY/CLAW/1110007	Ah, Pirate's Cove. After I find Red Tail's ship, I'll have to pay a visit to my old friend Marrow.	啊，海盗湾。找到红尾的船之后，得去拜访一下我的老朋友马罗。
+STATES/BOOTY/CLAW/1110008	The undersea cave. It must be somewhere around the cliffs.	海底洞穴，一定就在悬崖附近。
+STATES/BOOTY/CLAW/1110009	The map is finally complete. Now I'll have to find my way out of these caves to the temple on Tiger Island.	地图终于完整了。现在得走出这些洞穴，前往虎岛上的神庙。
+STATES/BOOTY/CLAW/1110023	The first gem.	第一颗宝石。
+STATES/BOOTY/CLAW/1110024	Two gems, seven more.	两颗了，还差七颗。
+STATES/BOOTY/CLAW/1110025	Yes, the third gem!	好，第三颗宝石！
+STATES/BOOTY/CLAW/1110026	Another gem for the amulet!	又一颗护符宝石！
+STATES/BOOTY/CLAW/1110027	Ah, the fifth gem.	啊，第五颗宝石。
+STATES/BOOTY/CLAW/1110028	That's six gems! Now, to find Red Tail!	六颗了！现在该去找红尾了！
