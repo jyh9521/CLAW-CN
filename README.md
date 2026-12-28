@@ -3,7 +3,7 @@
 《猫爪船长》（Captain Claw，1997）的简体中文汉化，用于 [captainclaw.net](https://captainclaw.net/en/downloads.html) 的 Claw v1.4.5.4 “CrazyHook” 整合版。
 
 > [!NOTE]
-> 当前版本 1.0.1，还没有放出下载。已在游戏里走完第 1 至 14 关，已完成的检查和游戏内检查步骤见[验收记录](docs/ACCEPTANCE.md)。
+> 当前版本 1.0.1，汉化补丁在 [Releases](https://github.com/jyh9521/CLAW-CN/releases) 下载。已在游戏里走完第 1 至 14 关，已完成的检查和游戏内检查步骤见[验收记录](docs/ACCEPTANCE.md)。
 
 ## 两种形式
 
@@ -13,7 +13,7 @@
 ## 安装补丁
 
 1. 先启动一次英文版，确认能进主菜单，然后退出。
-2. 运行 `《猫爪船长》简体中文汉化补丁_v1.0.1.exe`，选择有 `CLAW.exe` 的游戏目录，点“安装”。
+2. 运行 `CLAW_CN_1.0.1.exe`，选择有 `CLAW.exe` 的游戏目录，点“安装”。
 3. 照常启动游戏。
 
 安装程序是单个文件，不需要管理员权限，也不用联网。它对游戏目录的改动：
